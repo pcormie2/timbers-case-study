@@ -91,6 +91,19 @@ svg text{font:12px Inter,sans-serif;fill:var(--mute)}
 .hd{display:flex;align-items:center;gap:4px;margin-bottom:12px}.hd h2{margin:0}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:14px}.kpis div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:13px;color:var(--mute)}.kpis b{display:block;font:600 28px/1.1 Outfit,sans-serif;color:var(--ink)}.kpis small{font-size:12px}
 .mcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin-top:16px}.mcards .card p{font-size:14px;margin:6px 0 0}
+.chead{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:8px}.chead h2{margin:0}
+.btn{font:600 14px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--field);color:#fff;cursor:pointer}
+.ctab{padding:6px 12px;overflow-x:auto}#ctab td{padding:5px 8px}#ctab th{padding:6px 8px;font-size:13px}
+.mb{display:flex;align-items:center;gap:6px;min-width:96px}.mb b{font:600 12.5px Inter,sans-serif;font-variant-numeric:tabular-nums;width:30px;text-align:right}
+.mt{position:relative;flex:1;height:10px;background:light-dark(#eef1ef,#24302a);border-radius:5px;min-width:54px}.mt i{position:absolute;left:0;top:0;bottom:0;border-radius:5px}.mt u{position:absolute;left:50%;top:-3px;bottom:-3px;width:1.5px;background:var(--ink);opacity:.6}
+.fl{display:inline-flex;align-items:center;gap:7px;font-weight:700;font-size:13px;white-space:nowrap}.fl i{width:14px;height:14px;border-radius:50%}
+.fr{font-size:12.5px;color:var(--mute);font-weight:400;white-space:normal}
+.cact{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:10px;margin-top:12px}.cact div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px}.cact b{display:block;font-size:13px;color:var(--mute)}
+@media print{@page{size:A4 landscape;margin:8mm}
+ :root{color-scheme:light}body{background:#fff;font-size:11px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ header{padding-top:8px;background:#0b3d26 !important}header .tabs,.btn,.info,#tip{display:none !important}h1{font-size:22px}#logo{height:44px}.hrow .k{font-size:10px;margin-top:2px}
+ main{padding:6px 0 0}#t-coach{zoom:.8}#ctab td:last-child{min-width:330px}.mb{min-width:80px}.mt{min-width:40px}.pad{padding-left:6mm;padding-right:6mm}section.tab{display:none !important}#t-coach{display:block !important}
+ .card,.cact div{border-color:#ddd;box-shadow:none}#ctab td{padding:2px 6px;font-size:10.5px}#ctab th{padding:3px 6px;font-size:10px}.fr{font-size:10px}.lg{font-size:10px;margin:2px 0 6px}.cact{margin-top:6px}.cact div{font-size:10.5px;padding:6px 8px}h2{font-size:18px}.mt{height:8px}}
 .plan td:first-child{white-space:nowrap;font-weight:600}
 @media (prefers-reduced-motion:reduce){#tip{transition:none}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
@@ -106,12 +119,19 @@ svg text{font:12px Inter,sans-serif;fill:var(--mute)}
 <img id="logo" alt="Club logo" hidden>
 </div>
 <nav class="tabs" aria-label="Dashboard tabs">
-<a href="#gps" data-t="gps">GPS load</a><a href="#wellness" data-t="wellness">Sleep and wellness</a><a href="#player" data-t="player">Player</a><a href="#injury" data-t="injury">Injury and return</a><a href="#projected" data-t="projected">Projected load</a><a href="#summary" data-t="summary">Risk summary and April plan</a>
+<a href="#coach" data-t="coach">Coach summary</a><a href="#gps" data-t="gps">GPS load</a><a href="#wellness" data-t="wellness">Sleep and wellness</a><a href="#player" data-t="player">Player</a><a href="#injury" data-t="injury">Injury and return</a><a href="#projected" data-t="projected">Projected load</a><a href="#summary" data-t="summary">Risk summary and April plan</a>
 </nav>
 </div>
 </header>
 
 <main class="pad"><div class="wrap">
+
+<section class="tab" id="t-coach">
+<div class="chead"><div><h2 id="ctitle">Squad status</h2><div class="note" id="csub"></div></div><button type="button" id="cprint" class="btn">Print or save as PDF</button></div>
+<div class="lg"><span><i class="b" style="background:#cce3fd"></i>Under-loaded (A:C under 0.8)</span><span><i class="b" style="background:var(--neutral)"></i>Normal</span><span><i class="b" style="background:var(--warn)"></i>Rising (over 1.3)</span><span><i class="b" style="background:var(--crit)"></i>Spike (over 1.5)</span><span>Bars: last 7 days vs 28-day weekly average, line at 1.0</span><span class="info" tabindex="0" data-info="Each load bar is that metric's acute to chronic ratio: the last 7 days against the 28-day weekly average, with the line at 1.0. Top speed is the days since the player last went over 90% of his season best. Wellness is his 3-day average z-score against his own previous 21 days. Flags combine load, wellness, HRV, jump and hamstring tests (see Risk summary).">i</span></div>
+<div class="card ctab"><table id="ctab"><thead><tr><th>Player</th><th>Distance</th><th>HSR</th><th>Sprint</th><th>Acc/dec</th><th>sRPE</th><th class="num">Days since 90%+ speed</th><th class="num">Wellness z</th><th>Flag</th></tr></thead><tbody></tbody></table></div>
+<div class="cact" id="cact"></div>
+</section>
 
 <section class="tab" id="t-gps">
 <div class="ctl">
@@ -539,10 +559,28 @@ function projTab(){
     return `<div class="card"><h3>${d.dow} ${d.date} · ${MN[d.m]}</h3><p class="note">${esc(ctx.join(' · '))}</p><p><span class="flag f-red"><i></i>${red.length} red</span> ${esc(red.join(', ')||'none')}</p><p><span class="flag f-amb"><i></i>${amb.length} amber</span> ${esc(amb.join(', ')||'none')}</p></div>`}).join('');
 }
 
+
+// Coach summary
+const FLAG={'Manage':['Red','var(--crit)'],'Return to play':['Red','var(--crit)'],'Monitor':['Yellow','var(--warn)'],'Available':['Green','var(--good)']};
+const SHORT={P07:'Overreaching: load spike, wellness and HRV down. Limit to 3 starts.',P14:'Right hamstring tight and weak after extra sprints. Rest Seattle, retest Apr 5.',P11:'Hamstring return to play. Bench Apr 11 at earliest, full return Apr 24.',P04:'Wellness and sleep down for a week. Talk to him first.',P20:'Load spike since promotion. Cap minutes, no extras.',P09:'Train as planned. One wellness entry to confirm.'};
+function coachTab(){
+  const n=D.days.length,c={Red:0,Yellow:0,Green:0};D.players.forEach(p=>c[FLAG[p.status][0]]++);
+  $('#ctitle').textContent=`Squad status before Seattle: ${c.Red} red, ${c.Yellow} yellow, ${c.Green} green`;
+  $('#csub').textContent='Data to Fri Apr 2, 2027 · next match Sat Apr 3 at Seattle';
+  const ord={Red:0,Yellow:1,Green:2},POSO=p=>POS.indexOf(p.pos);
+  const ps=[...D.players].sort((a,b)=>ord[FLAG[a.status][0]]-ord[FLAG[b.status][0]]||b.score-a.score||POSO(a)-POSO(b));
+  const bar=(p,k)=>{const R=roll(D.ts[p.p].day[k],'sum'),r=R.r[n-1];if(r==null)return '<span class="note">–</span>';const col=r>1.5?'var(--crit)':r>1.3?'var(--warn)':r<0.8?'#9dc8f7':'var(--neutral)';
+    return `<div class="mb" title="7-day ${fmt(R.a7[n-1])} vs 28-day weekly avg ${fmt(R.c28[n-1])}"><b>${r.toFixed(2)}</b><span class="mt"><i style="width:${Math.min(100,r/2*100)}%;background:${col}"></i><u></u></span></div>`};
+  $('#ctab tbody').innerHTML=ps.map(p=>{const f=FLAG[p.status],sp=D.x[p.p].pmax;let ds=null;for(let i=n-1;i>=0;i--)if(sp[i]!=null&&sp[i]>90){ds=n-1-i;break}
+    const z=p.zwell;return `<tr data-p="${esc(p.p)}" style="cursor:pointer"><td style="white-space:nowrap"><span class="pname">${esc(p.p)}</span>${/injured/i.test(p.role)?CROSS:''} <span class="note">${esc(p.pos)}</span></td>${['dist','hsr','spr','acc','srpe'].map(k=>`<td>${bar(p,k)}</td>`).join('')}<td class="num"${ds!=null&&ds>=7?' style="color:var(--crit);font-weight:700"':''}>${ds==null?'–':ds}</td><td class="num">${z==null?'–':`<span class="chip" style="background:${zc(z)};color:${zink(z)}">${(z>0?'+':'')+z.toFixed(1)}</span>`}</td><td><span class="fl"><i style="background:${f[1]}"></i>${f[0]}</span> <span class="fr">${esc(SHORT[p.p]||'Train as planned.')}</span></td></tr>`}).join('');
+  for(const tr of document.querySelectorAll('#ctab tbody tr'))tr.onclick=()=>{P.cur=tr.dataset.p;location.hash='player'};
+  $('#cact').innerHTML=[['Selection','P07 and P14 do not start every game: P07 starts 3 of 6, P14 2 of 6. P19 and P15 cover.'],['Training','Keep the Apr 13-14 high-intensity block, reduced to about 60% for San Diego starters.'],['P11','Bench at San Diego only if he passes the Apr 8 retest. Full return Apr 24 at Real Salt Lake.']].map(([a,b])=>`<div><b>${a}</b>${b}</div>`).join('');
+}
+
 function seg(el,list,val,set){el.innerHTML=list.map(([k,n])=>`<button type="button" data-k="${k}" aria-pressed="${k===val}">${esc(n)}</button>`).join('');el.onclick=e=>{const b=e.target.closest('button');if(!b)return;for(const x of el.children)x.setAttribute('aria-pressed',x===b);set(b.dataset.k)}}
-const TABS=['gps','wellness','player','injury','projected','summary'];let tab='gps';
-function render(){if(tab==='gps')gpsTab();else if(tab==='wellness')wellTab();else if(tab==='player')playerTab();else if(tab==='injury')injuryTab();else if(tab==='projected')projTab();}
-function route(){const h=location.hash.slice(1);tab=TABS.includes(h)?h:'gps';for(const t of TABS)$('#t-'+t).classList.toggle('on',t===tab);for(const a of document.querySelectorAll('.tabs a'))a.toggleAttribute('aria-current',a.dataset.t===tab)||a.removeAttribute('aria-current');for(const a of document.querySelectorAll('.tabs a'))if(a.dataset.t===tab)a.setAttribute('aria-current','page');render();if(h)scrollTo(0,0)}
+const TABS=['coach','gps','wellness','player','injury','projected','summary'];let tab='gps';
+function render(){if(tab==='coach')coachTab();else if(tab==='gps')gpsTab();else if(tab==='wellness')wellTab();else if(tab==='player')playerTab();else if(tab==='injury')injuryTab();else if(tab==='projected')projTab();}
+function route(){const h=location.hash.slice(1);tab=TABS.includes(h)?h:'coach';for(const t of TABS)$('#t-'+t).classList.toggle('on',t===tab);for(const a of document.querySelectorAll('.tabs a'))a.toggleAttribute('aria-current',a.dataset.t===tab)||a.removeAttribute('aria-current');for(const a of document.querySelectorAll('.tabs a'))if(a.dataset.t===tab)a.setAttribute('aria-current','page');render();if(h)scrollTo(0,0)}
 function boot(d){
   D=d;
   seg($('#gseg'),GM,gm,k=>{gm=k;gpsTab()});$('#gpos').onchange=gpsTab;$('#gsort').onchange=gpsTab;
@@ -554,6 +592,7 @@ function boot(d){
   seg($('#xseg'),[['plan','Our plan (rotation)'],['coach',"Coach's ask (same XI every game)"]],xs,k=>{xs=k;projTab()});
   seg($('#xmseg'),[['hsr','HSR'],['srpe','sRPE'],['dist','Distance'],['spr','Sprint']],xm,k=>{xm=k;projTab()});
   for(const el of document.querySelectorAll('.info')){const f=e=>{const r=el.getBoundingClientRect();show({clientX:r.right,clientY:r.bottom},esc(el.dataset.info))};el.onpointerenter=f;el.onfocus=f;el.onpointerleave=hide;el.onblur=hide;el.onclick=f}
+  $('#cprint').onclick=()=>{try{window.print()}catch(e){}};
   summaryTab();addEventListener('hashchange',route);route();
   let raf=0,lw=innerWidth;const ro=new ResizeObserver(()=>{if(innerWidth===lw)return;lw=innerWidth;cancelAnimationFrame(raf);raf=requestAnimationFrame(render)});ro.observe(document.body);
 }

@@ -198,6 +198,7 @@ kind_rank = {'match': 3, 'rtp': 2, 'train': 1}
 dk = g.assign(r=g.kind.map(kind_rank)).sort_values('r').groupby(['Player ID', 'Date']).kind.last()
 durd = g.groupby(['Player ID', 'Date']).dur.sum()
 vmax = g.groupby(['Player ID', 'Date'])['Max speed (km/h)'].max()
+pmx = g.groupby(['Player ID', 'Date'])['% of max speed'].max()
 dtype = w.set_index(['Player ID', 'Date'])['Day type']
 oz = o.copy()
 oz.loc[bad, ['HRV rMSSD (ms)', 'Resting HR (bpm)', 'Readiness score']] = np.nan
@@ -236,6 +237,7 @@ for p in players:
         'dtype': [dtype.get((p, d), '') for d in days],
         'dur': [int(durd.get((p, d), 0)) for d in days],
         'vmax': [None if (p, d) not in vmax.index else float(vmax[(p, d)]) for d in days],
+        'pmax': [None if (p, d) not in pmx.index else round(float(pmx[(p, d)]) * 100, 1) for d in days],
         'acwr': acwr_t,
         'sessions': [{'date': f"{r.Date:%b %d}", 'dt': r['Day type'], 'ses': r.Session, 'kind': r.kind, 'dur': int(r.dur), 'dist': int(r.dist), 'hsr': int(r.hsr), 'spr': int(r.spr), 'acc': int(r.acc), 'vmax': float(r['Max speed (km/h)']), 'pmax': float(r['% of max speed']), 'srpe': int(r.srpe), 'note': r.Notes if isinstance(r.Notes, str) else ''} for _, r in g[g['Player ID'] == p].sort_values('Date').iterrows()],
     }

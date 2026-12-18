@@ -240,8 +240,95 @@ for p in players:
         'sessions': [{'date': f"{r.Date:%b %d}", 'dt': r['Day type'], 'ses': r.Session, 'kind': r.kind, 'dur': int(r.dur), 'dist': int(r.dist), 'hsr': int(r.hsr), 'spr': int(r.spr), 'acc': int(r.acc), 'vmax': float(r['Max speed (km/h)']), 'pmax': float(r['% of max speed']), 'srpe': int(r.srpe), 'note': r.Notes if isinstance(r.Notes, str) else ''} for _, r in g[g['Player ID'] == p].sort_values('Date').iterrows()],
     }
 
+# ---------- per-day parts by kind (for stacked bars) ----------
+g['kind2'] = np.where(g.Session.str.startswith('Post-match top-up'), 'comp', g['kind'])
+parts = {}
+for p in players:
+    gp = g[g['Player ID'] == p]
+    parts[p] = {}
+    for k in metrics:
+        piv = gp.pivot_table(index='Date', columns='kind2', values=k, aggfunc='sum').reindex(days)
+        parts[p][k] = [{c: int(r[c]) for c in piv.columns if r[c] == r[c] and r[c] > 0} for _, r in piv.iterrows()]
+    X[p]['parts'] = parts[p]
+    rk = {'match': 4, 'rtp': 3, 'comp': 2, 'train': 1}
+    k2 = gp.assign(r=gp.kind2.map(rk)).sort_values('r').groupby('Date').kind2.last()
+    X[p]['kind'] = [k2.get(d, '') for d in days]
+
+# ---------- April projection ----------
+PM = ['hsr', 'srpe', 'dist', 'spr']
+sched = [  # date, day type, match key, travel, note
+ ('2027-04-03','MD','SEA',True,'Away at Seattle, bus/short flight'),('2027-04-04','MD+1',None,True,'Return from Seattle'),
+ ('2027-04-05','MD-2',None,False,''),('2027-04-06','MD-1',None,True,'Fly to Minnesota, 3.5 h, Central time'),
+ ('2027-04-07','MD','MIN',False,'Away at Minnesota'),('2027-04-08','MD+1',None,True,'Return from Minnesota'),
+ ('2027-04-09','MD-2',None,False,''),('2027-04-10','MD-1',None,True,'Fly to San Diego'),
+ ('2027-04-11','MD','SD',False,'Away at San Diego, kickoff TBD'),('2027-04-12','MD+1',None,True,'Return from San Diego'),
+ ('2027-04-13','MD-4',None,False,'Coach wants a high-intensity block'),('2027-04-14','MD-3',None,False,'Coach wants a high-intensity block'),
+ ('2027-04-15','MD-2',None,False,''),('2027-04-16','MD-1',None,False,''),
+ ('2027-04-17','MD','VAN',False,'Home vs Vancouver'),('2027-04-18','MD+1',None,False,''),
+ ('2027-04-19','MD-2',None,False,''),('2027-04-20','MD-1',None,False,''),
+ ('2027-04-21','MD','COL',False,'Home vs Colorado'),('2027-04-22','MD+1',None,False,''),
+ ('2027-04-23','MD-1',None,True,'Fly to Salt Lake City, 1.5 h'),('2027-04-24','MD','RSL',False,'Away at Real Salt Lake, altitude about 4,500 ft')]
+MK = ['SEA','MIN','SD','VAN','COL','RSL']
+PLAN_MIN = {
+ 'P01':[90,90,90,90,90,90],'P02':[0]*6,'P03':[90,90,0,90,90,90],'P05':[90,90,90,90,0,90],'P16':[0,0,90,0,90,20],'P21':[0]*6,
+ 'P04':[60,90,0,90,90,75],'P06':[90,0,90,90,60,90],'P17':[30,0,90,0,0,15],'P18':[0,90,0,0,30,0],
+ 'P07':[30,60,0,90,30,75],'P08':[90,90,30,90,90,30],'P09':[90,60,90,90,0,90],'P15':[60,30,90,0,90,0],'P20':[0]*6,
+ 'P10':[90,90,60,90,60,60],'P11':[0,0,20,45,60,75],'P14':[0,0,30,70,30,75],'P19':[90,90,60,20,60,15],
+ 'P12':[90,60,90,90,30,90],'P13':[0,30,60,0,60,0],'P22':[0,0,0,0,30,0]}
+starters = [p for p in players if roster.set_index('Player ID').loc[p,'Squad role'] == 'Starter']
+COACH_MIN = {p: ([90]*6 if p in starters else [0]*6) for p in players}
+for p in ['P19','P15','P13']:
+    COACH_MIN[p] = [20]*6
+COACH_MIN['P11'] = PLAN_MIN['P11']
+# per-player day-type means (full training sessions)
+pos = roster.set_index('Player ID').Position
+tr = g[(g.Session == 'Training') & (g['dur'] >= 50) & g['Day type'].isin(['MD-4','MD-3','MD-2','MD-1'])]
+rc = g[g.Session == 'Recovery']
+mt = g[g.Session == 'Match']
+tu = g[g.Session.str.startswith('Post-match top-up')]
+def pmean(df, p, k, by=None):
+    d = df[df['Player ID'] == p]
+    if len(d): return float(d[k].mean())
+    d = df[df['Player ID'].map(pos) == pos[p]]
+    return float(d[k].mean()) if len(d) else float(df[k].mean())
+proj = {'days': [], 'scen': {}}
+for dt, dty, mk, trv, note in sched:
+    d = pd.Timestamp(dt)
+    proj['days'].append({'date': f"{d:%b %d}", 'dow': f"{d:%a}", 'dt': dty, 'm': mk, 'travel': trv, 'note': note, 'alt': mk == 'RSL'})
+for scen, MINS in [('plan', PLAN_MIN), ('coach', COACH_MIN)]:
+    out = {}
+    for p in players:
+        mins = MINS[p]
+        rec = {'min': mins, 'load': {}, 'acwr': {}, 'a7': {}}
+        for k in PM:
+            per_min = (mt[mt['Player ID'] == p][k].sum() / mt[mt['Player ID'] == p].dur.sum()) if len(mt[mt['Player ID'] == p]) else (mt[mt['Player ID'].map(pos) == pos[p]][k].sum() / mt[mt['Player ID'].map(pos) == pos[p]].dur.sum())
+            dtm = {t: (float(tr[(tr['Player ID'] == p) & (tr['Day type'] == t)][k].mean()) if len(tr[(tr['Player ID'] == p) & (tr['Day type'] == t)]) else float(tr[(tr['Player ID'].map(pos) == pos[p]) & (tr['Day type'] == t)][k].mean())) for t in ['MD-4','MD-3','MD-2','MD-1']}
+            dtm['MD+1'] = pmean(rc, p, k)
+            topup = pmean(tu, p, k)
+            hist = list(roll[p]['d'][k].values.astype(float))
+            daily = []
+            sd_min = mins[2]
+            for (dt, dty, mk, trv, note) in sched:
+                if mk:
+                    m = mins[MK.index(mk)]
+                    v = per_min * m + (topup if m < 45 and p != 'P11' else 0)
+                    if p == 'P11' and m == 0: v = dtm['MD-1'] * 0.8
+                else:
+                    v = dtm[dty]
+                    if dty in ('MD-4','MD-3') and scen == 'plan' and sd_min >= 60: v *= 0.6
+                daily.append(v)
+            full = hist + daily
+            a7 = [sum(full[max(0,i-6):i+1]) for i in range(len(full))]
+            c28 = [sum(full[max(0,i-27):i+1]) / len(full[max(0,i-27):i+1]) * 7 for i in range(len(full))]
+            n0 = len(hist)
+            rec['load'][k] = [round(v) for v in daily]
+            rec['a7'][k] = [round(a7[i]) for i in range(n0, len(full))]
+            rec['acwr'][k] = [round(a7[i] / c28[i], 2) if c28[i] else None for i in range(n0, len(full))]
+        out[p] = rec
+    proj['scen'][scen] = out
+
 data = {'days': [f"{d:%b %d}" for d in days], 'dow': [f"{d:%a}" for d in days], 'players': rows, 'ts': ts, 'med': med,
-        'outliers': outl, 'dq': dq, 'squad_ref': list(ref.index), 'x': X, 'wz': WZ}
+        'outliers': outl, 'dq': dq, 'squad_ref': list(ref.index), 'x': X, 'wz': WZ, 'proj': proj}
 json.dump(data, open(OUT, 'w'), default=lambda v: None if v != v else float(v))
 
 pd.set_option('display.width', 250)

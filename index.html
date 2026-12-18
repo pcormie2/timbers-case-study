@@ -12,7 +12,7 @@
 --bg:light-dark(#f6f7f5,#0d1410);--card:light-dark(#ffffff,#16201a);--ink:light-dark(#11201a,#e9efe9);--mute:light-dark(#5b6660,#9daaa2);
 --line:light-dark(#e3e7e4,#2a352f);--axis:light-dark(#c2c2c2,#474747);
 --field:light-dark(#0b3d26,#0b2a1b);--gold:light-dark(#b98600,#e0aa1e);
---train:light-dark(#257de0,#338ced);--match:light-dark(#008a17,#0aac23);--rtp:#dc3c3d;
+--train:light-dark(#257de0,#338ced);--comp:light-dark(#f2a600,#d28e05);--match:light-dark(#008a17,#0aac23);--rtp:#dc3c3d;
 --s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--s3:light-dark(#00b894,#00a888);--s7:light-dark(#6a4ce2,#9887ef);
 --crit:#dc3c3d;--ser:#f18a59;--warn:#fbb315;--good:#0aac23;--neutral:light-dark(#c9cfcb,#3b4640);--mid:light-dark(#efefef,#383838);
 --redtint:light-dark(#fdecec,#3a1c1c);--ambtint:light-dark(#fff6df,#3a3016)}
@@ -86,6 +86,11 @@ svg text{font:12px Inter,sans-serif;fill:var(--mute)}
 .chip{display:inline-block;padding:2px 8px;border-radius:6px;font-weight:600;font-variant-numeric:tabular-nums}
 .figs2{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}.figs2 div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:13px;color:var(--mute)}.figs2 b{display:block;font:600 28px/1.1 Outfit,sans-serif;color:var(--ink)}
 .gr{display:grid;grid-template-columns:minmax(110px,22%) 1fr;gap:8px;align-items:center;font-size:13.5px;margin:6px 0}.gt{position:relative;height:26px;background:light-dark(#f2f4f2,#1d2722);border-radius:5px}.gb{position:absolute;top:3px;bottom:3px;border-radius:4px;background:var(--rtp)}.gb.p{background:repeating-linear-gradient(45deg,var(--rtp) 0 3px,transparent 3px 7px);border:1px solid var(--rtp)}.gm{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--ink)}.gd{position:absolute;top:7px;width:12px;height:12px;border-radius:50%;background:var(--match);border:2px solid var(--card);margin-left:-6px}.bar{height:10px;background:light-dark(#eef1ef,#24302a);border-radius:5px;overflow:hidden}.bar i{display:block;height:100%;border-radius:5px}
+.info{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;border:1.5px solid var(--mute);color:var(--mute);font:600 12px/1 Inter,sans-serif;font-style:italic;cursor:help;vertical-align:middle;margin-left:8px;position:relative}
+.info::after{content:"";position:absolute;inset:-12px}
+.hd{display:flex;align-items:center;gap:4px;margin-bottom:12px}.hd h2{margin:0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:14px}.kpis div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:13px;color:var(--mute)}.kpis b{display:block;font:600 28px/1.1 Outfit,sans-serif;color:var(--ink)}.kpis small{font-size:12px}
+.mcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin-top:16px}.mcards .card p{font-size:14px;margin:6px 0 0}
 .plan td:first-child{white-space:nowrap;font-weight:600}
 @media (prefers-reduced-motion:reduce){#tip{transition:none}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
@@ -101,7 +106,7 @@ svg text{font:12px Inter,sans-serif;fill:var(--mute)}
 <img id="logo" alt="Club logo" hidden>
 </div>
 <nav class="tabs" aria-label="Dashboard tabs">
-<a href="#gps" data-t="gps">GPS load</a><a href="#wellness" data-t="wellness">Sleep and wellness</a><a href="#player" data-t="player">Player</a><a href="#injury" data-t="injury">Injury and return</a><a href="#summary" data-t="summary">Risk summary and April plan</a>
+<a href="#gps" data-t="gps">GPS load</a><a href="#wellness" data-t="wellness">Sleep and wellness</a><a href="#player" data-t="player">Player</a><a href="#injury" data-t="injury">Injury and return</a><a href="#projected" data-t="projected">Projected load</a><a href="#summary" data-t="summary">Risk summary and April plan</a>
 </nav>
 </div>
 </header>
@@ -109,21 +114,17 @@ svg text{font:12px Inter,sans-serif;fill:var(--mute)}
 <main class="pad"><div class="wrap">
 
 <section class="tab" id="t-gps">
-<h2>GPS load by player</h2>
-<p class="sub">Each bar is one day, on the same scale for every player so bars can be compared. The line is the 7-day rolling sum (7-day average for max speed and heart-rate metrics). Dots mark days where the acute to chronic ratio (7-day vs 28-day weekly average) went past 1.3 or 1.5. Rows are highlighted when today's ratio is past those lines.</p>
 <div class="ctl">
 <div><div class="segl">Metric</div><div class="seg" id="gseg" role="group" aria-label="Metric"></div></div>
 <label for="gpos">Position<select id="gpos"><option value="">All</option><option>GK</option><option>CB</option><option>FB</option><option>CM</option><option>W</option><option>ST</option></select></label>
 <label for="gsort">Sort by<select id="gsort"><option value="ratio">A:C ratio, highest first</option><option value="a7">7-day total, highest first</option><option value="pos">Position</option></select></label>
 </div>
-<div class="lg"><span><i class="b" style="background:var(--train)"></i>Training</span><span><i class="b" style="background:var(--match)"></i>Match</span><span><i class="b" style="background:var(--rtp)"></i>Return to play</span><span><i style="background:var(--ink)"></i><span id="glinelbl">7-day rolling sum</span></span><span><i class="d" style="background:var(--warn)"></i>A:C over 1.3</span><span><i class="d" style="background:var(--crit)"></i>A:C over 1.5</span><span><svg class="cross" viewBox="0 0 14 14" style="display:inline-block;width:12px;height:12px"><rect x="5" y="1" width="4" height="12" fill="#dc3c3d"/><rect x="1" y="5" width="12" height="4" fill="#dc3c3d"/></svg> Injured</span></div>
+<div class="lg"><span><i class="b" style="background:var(--train)"></i>Training</span><span><i class="b" style="background:var(--match)"></i>Match</span><span><i class="b" style="background:var(--comp)"></i>Compensatory top-up</span><span><i class="b" style="background:var(--rtp)"></i>Return to play</span><span><i style="background:var(--ink)"></i><span id="glinelbl">7-day rolling sum</span></span><span><i class="d" style="background:var(--warn)"></i>A:C over 1.3</span><span><i class="d" style="background:var(--crit)"></i>A:C over 1.5</span><span><svg class="cross" viewBox="0 0 14 14" style="display:inline-block;width:12px;height:12px"><rect x="5" y="1" width="4" height="12" fill="#dc3c3d"/><rect x="1" y="5" width="12" height="4" fill="#dc3c3d"/></svg> Injured</span><span class="info" tabindex="0" data-info="Bars are daily totals on one scale for every player. The line is the 7-day rolling sum (7-day average for max speed and heart rate). A:C ratio = last 7 days vs the 28-day weekly average; it shows from Mar 26. Rows turn amber past 1.3 and red past 1.5. Click a row to open the player.">i</span></div>
 <div class="card scroll"><table id="gtab"><thead><tr><th>Player</th><th>Role</th><th style="width:48%">Trend, Mar 6 to Apr 2</th><th class="num" id="ga7h">Last 7 days</th><th class="num" id="gc28h">28-day weekly avg</th><th class="num" id="grh">A:C ratio</th><th></th></tr></thead><tbody></tbody></table></div>
-<p class="note" style="margin-top:8px">The ratio only shows from Mar 26, once there are three weeks of history. Hover a trend for the daily values. Select a player to open them in the Player tab.</p>
 </section>
 
 <section class="tab" id="t-wellness">
-<h2>Sleep and wellness z-scores</h2>
-<p class="sub">Each cell is one player on one day, compared with that player's own previous 21 days. Red is worse than normal for them, blue is better (resting HR is flipped so red still means worse). Select a day to see everyone's values for that date.</p>
+<div class="hd"><h2>Sleep and wellness z-scores</h2><span class="info" tabindex="0" data-info="Each cell compares a player with his own previous 21 days. Red is worse than normal for him, blue is better (resting HR is flipped so red still means worse). Click a day to see everyone's values for that date.">i</span></div>
 <div class="ctl">
 <div><div class="segl">Measure</div><div class="seg" id="wseg" role="group" aria-label="Wellness measure"></div></div>
 <label for="wdate">Date<select id="wdate"></select></label>
@@ -150,7 +151,7 @@ svg text{font:12px Inter,sans-serif;fill:var(--mute)}
 <h3>Daily load and rolling sums</h3>
 <div class="stat" id="pstat"></div>
 <svg id="loadsvg" height="260" aria-label="Daily load with 7-day rolling sum"></svg>
-<div class="lg"><span><i class="b" style="background:var(--train)"></i>Training</span><span><i class="b" style="background:var(--match)"></i>Match</span><span><i class="b" style="background:var(--rtp)"></i>Return to play</span><span><i style="background:var(--ink)"></i>7-day rolling sum</span><span><i style="background:var(--s2)"></i>28-day weekly average (from Mar 19)</span><span><i style="background:var(--mute);height:2px"></i>Squad median 7-day</span></div>
+<div class="lg"><span><i class="b" style="background:var(--train)"></i>Training</span><span><i class="b" style="background:var(--match)"></i>Match</span><span><i class="b" style="background:var(--comp)"></i>Compensatory</span><span><i class="b" style="background:var(--rtp)"></i>Return to play</span><span><i style="background:var(--ink)"></i>7-day rolling sum</span><span><i style="background:var(--s2)"></i>28-day weekly average (from Mar 19)</span><span><i style="background:var(--mute);height:2px"></i>Squad median 7-day</span></div>
 </div>
 <div class="card">
 <h3>Readiness z-scores vs his own last 21 days</h3>
@@ -171,8 +172,7 @@ svg text{font:12px Inter,sans-serif;fill:var(--mute)}
 
 
 <section class="tab" id="t-injury">
-<h2>P11: projected return from a right hamstring strain</h2>
-<p class="sub">Grade 2 biceps femoris strain in the Mar 13 match (60th minute), no tendon involvement. Data runs to Apr 2. Steps after that are a projection: each one needs the criteria below to be met first, so dates move if he is not ready.</p>
+<div class="hd"><h2>P11: right hamstring, projected return</h2><span class="info" tabindex="0" data-info="Grade 2 biceps femoris strain in the Mar 13 match (60th minute), no tendon involvement. Data runs to Apr 2; later steps are projected and each needs the criteria below first, so dates move if he isn't ready.">i</span></div>
 <div class="figs2" id="ifigs"></div>
 <div class="card" style="margin-top:16px">
 <h3>Return timeline</h3>
@@ -193,13 +193,24 @@ svg text{font:12px Inter,sans-serif;fill:var(--mute)}
 </div>
 </section>
 
+
+<section class="tab" id="t-projected">
+<div class="hd"><h2>Projected load flags, Apr 3 to 24</h2><span class="info" tabindex="0" data-info="Projection from each player's March averages: training load by day type, match load per minute, and a top-up after any game under 45 minutes. Minutes come from the scenario. Flags add up: projected A:C over 1.3 (+1) or 1.5 (+2), 7-day match minutes over 180 (+1) or 225 (+2), starting again after 3 or fewer days (+1), playing then travelling next day (+1), 60+ minutes at altitude (+1), and playing over 45 minutes while flagged Manage or Return to play before the Apr 8 retest (+2). Amber is 2 to 3 points, red is 4+. Blue is under-loaded (A:C under 0.8).">i</span></div>
+<div class="ctl">
+<div><div class="segl">Scenario</div><div class="seg" id="xseg" role="group" aria-label="Scenario"></div></div>
+<div><div class="segl">Load metric for A:C</div><div class="seg" id="xmseg" role="group" aria-label="Load metric"></div></div>
+</div>
+<div class="kpis" id="xkpi"></div>
+<div class="lg"><span><i class="b" style="background:var(--crit)"></i>Red flag</span><span><i class="b" style="background:var(--warn)"></i>Amber flag</span><span><i class="b" style="background:#cce3fd"></i>Under-loaded</span><span><i class="b" style="background:var(--mid)"></i>No flag</span><span>Numbers are planned match minutes</span></div>
+<div class="card scroll"><svg id="xheat" aria-label="Projected load flags by player and day" style="min-width:760px"></svg></div>
+<div class="mcards" id="xcards"></div>
+</section>
+
 <section class="tab" id="t-summary">
-<h2>Who needs managing, and why</h2>
-<p class="sub">Each dot is one domain, worst in the last 3 days. Red is past the red threshold, amber past the amber one (see Method). Select a row to open that player.</p>
+<div class="hd"><h2>Who needs managing, and why</h2><span class="info" tabindex="0" data-info="Each dot is one domain, worst in the last 3 days: red past the red threshold, amber past the amber one (see Method). Click a row to open the player.">i</span></div>
 <div class="card scroll"><table id="board" class="stack"><thead><tr><th>Player</th><th>Status</th><th>Load</th><th>Wellness</th><th>HRV / RHR</th><th>Jump (CMJ)</th><th>Hamstring</th><th>Why</th></tr></thead><tbody></tbody></table></div>
 
-<h2 style="margin-top:36px">April plan for the players who need it</h2>
-<p class="sub">Six matches in 22 days. Minutes are ceilings, not targets. Each step for P11 needs the criteria below to be met first.</p>
+<div class="hd" style="margin-top:36px"><h2>April plan for the players who need it</h2><span class="info" tabindex="0" data-info="Six matches in 22 days. Minutes are ceilings, not targets. Each step for P11 needs his return criteria first.">i</span></div>
 <div class="card scroll"><table class="plan stack"><thead><tr><th>Match</th><th>Full days since last match</th><th>Training emphasis</th><th>P07</th><th>P14</th><th>P11</th></tr></thead><tbody id="ptab"></tbody></table></div>
 <div class="m" style="margin-top:16px">
 <div class="card"><h3>P11 return criteria</h3><p>To be on the bench: NordBord right side at least 90% of pre-injury (about 360 N) and asymmetry under 10%, pain-free 95%+ max speed in training, CMJ within 5% of baseline (42.9 cm). To start: two weeks of full MD-4 and MD-3 sessions, asymmetry under 8%, and a 60-minute match-load session without symptoms.</p></div>
@@ -207,8 +218,7 @@ svg text{font:12px Inter,sans-serif;fill:var(--mute)}
 <div class="card"><h3>Head coach: high-intensity block Apr 13 and 14</h3><p>Agree in principle: those days are MD-4 and MD-3 for Vancouver, so it fits the club model. But for anyone who played at San Diego on Sunday, Tuesday is only 48 hours after the match plus a flight. Give them a reduced block (speed exposure, about 60% of normal volume); the full block goes to non-starters.</p></div>
 </div>
 
-<h2 style="margin-top:36px">Session outliers</h2>
-<p class="sub">A session is an outlier when a player's value sits above the upper Tukey fence (Q3 + 1.5 × IQR) of everyone who did the same session that day, so a speed day is only compared with the same speed day.</p>
+<div class="hd" style="margin-top:36px"><h2>Session outliers</h2><span class="info" tabindex="0" data-info="A session is an outlier when a player is above the Tukey fence (Q3 + 1.5 × IQR) of everyone who did the same session that day, so a speed day is only compared with the same speed day.">i</span></div>
 <div class="card scroll"><table id="otab" class="stack"><thead><tr><th>Date</th><th>Player</th><th>Session</th><th>Metric</th><th class="num">Value</th><th class="num">Session median</th><th class="num">Fence</th><th>Note in the data</th></tr></thead><tbody></tbody></table></div>
 
 <h2 style="margin-top:36px">Data I checked before trusting it</h2>
@@ -234,7 +244,7 @@ const kfmt=v=>v>=1000?(v/1000).toLocaleString('en-US',{maximumFractionDigits:1})
 const tip=$('#tip');
 const show=(e,h)=>{tip.innerHTML=h;tip.style.opacity=1;const r=tip.getBoundingClientRect();let x=e.clientX+14,y=e.clientY+14;if(x+r.width>innerWidth-8)x=e.clientX-r.width-14;if(y+r.height>innerHeight-8)y=e.clientY-r.height-14;tip.style.left=x+'px';tip.style.top=y+'px'};
 const hide=()=>tip.style.opacity=0;
-const KC={train:'var(--train)',match:'var(--match)',rtp:'var(--rtp)'},KN={train:'Training',match:'Match',rtp:'Return to play'};
+const KC={train:'var(--train)',match:'var(--match)',rtp:'var(--rtp)',comp:'var(--comp)'},KN={train:'Training',match:'Match',rtp:'Return to play',comp:'Compensatory top-up'};
 const CROSS='<svg class="cross" viewBox="0 0 14 14" aria-label="Injured" role="img"><rect x="5" y="1" width="4" height="12" rx="1" fill="#dc3c3d"/><rect x="1" y="5" width="12" height="4" rx="1" fill="#dc3c3d"/></svg>';
 const POS=['GK','CB','FB','CM','W','ST'];
 let D,P={};
@@ -270,7 +280,10 @@ function drawSpark(svg,r,k,u,mode,gmx){
   const yb=v=>H-4-(v-lo)/((mxd-lo)||1)*(H-10);
   const kind=D.x[r.p.p].kind;let s='';
   if(/injured/i.test(r.p.role)){const a=D.days.indexOf('Mar 14'),b=D.days.indexOf('Mar 29');s+=`<rect x="${x(a)-bw/2}" y="0" width="${x(b)-x(a)+bw}" height="${H}" fill="var(--rtp)" opacity=".08"/>`}
-  r.s.forEach((v,i)=>{if(v==null||(mode==='sum'&&v===0))return;const c=KC[kind[i]]||'var(--neutral)';s+=`<rect x="${x(i)-bw/2}" y="${yb(v)}" width="${bw}" height="${H-4-yb(v)}" rx="1.5" fill="${c}" opacity="${mode==='mean'?.55:.85}"/>`});
+  const parts=D.x[r.p.p].parts[k];
+  r.s.forEach((v,i)=>{if(v==null||(mode==='sum'&&v===0))return;
+    if(parts&&parts[i]){let y0=H-4;for(const kk of ['match','train','rtp','comp']){const pv=parts[i][kk];if(!pv)continue;const h=(H-10)*pv/((mxd-lo)||1);s+=`<rect x="${x(i)-bw/2}" y="${y0-h}" width="${bw}" height="${Math.max(0,h-(kk==='comp'?0:0))}" fill="${KC[kk]}" opacity=".85"/>`;y0-=h}}
+    else{const c=KC[kind[i]]||'var(--neutral)';s+=`<rect x="${x(i)-bw/2}" y="${yb(v)}" width="${bw}" height="${H-4-yb(v)}" rx="1.5" fill="${c}" opacity="${mode==='mean'?.55:.85}"/>`}});
   const la=r.R.a7.map(v=>v??null),lv=la.filter(v=>v!=null),lmx=Math.max(...lv,1),llo=mode==='mean'?Math.min(...lv)*0.98:0;
   const yl=v=>H-6-(v-llo)/((lmx-llo)||1)*(H-14);
   let path='',on=false;la.forEach((v,i)=>{if(v==null){on=false;return}path+=(on?'L':'M')+x(i).toFixed(1)+' '+yl(v).toFixed(1);on=true});
@@ -280,7 +293,7 @@ function drawSpark(svg,r,k,u,mode,gmx){
   svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=s;
   const hit=svg.querySelector('.hit'),hx=svg.querySelector('.hx');
   hit.onpointermove=e=>{const b=svg.getBoundingClientRect(),i=Math.max(0,Math.min(n-1,Math.floor((e.clientX-b.left-pad)/(W-2*pad)*n)));hx.setAttribute('x1',x(i));hx.setAttribute('x2',x(i));hx.setAttribute('opacity',1);
-    const dt=D.x[r.p.p].dtype[i];show(e,`<b>${esc(r.p.p)} · ${D.dow[i]} ${D.days[i]}</b>${dt?' ('+esc(dt)+')':''}<br>${kind[i]?KN[kind[i]]+': ':'No session: '}${fmt(r.s[i],mode==='sum'?0:1)} ${u}<br>${mode==='sum'?'7-day sum':'7-day avg'}: ${fmt(r.R.a7[i],mode==='sum'?0:1)}${r.R.r[i]!=null?'<br>A:C ratio: '+r.R.r[i].toFixed(2):''}`)};
+    const dt=D.x[r.p.p].dtype[i];show(e,`<b>${esc(r.p.p)} · ${D.dow[i]} ${D.days[i]}</b>${dt?' ('+esc(dt)+')':''}<br>${kind[i]?'Total: ':'No session: '}${fmt(r.s[i],mode==='sum'?0:1)} ${u}${parts&&parts[i]?Object.entries(parts[i]).map(([a,b])=>'<br>· '+KN[a]+': '+fmt(b)).join(''):''}<br>${mode==='sum'?'7-day sum':'7-day avg'}: ${fmt(r.R.a7[i],mode==='sum'?0:1)}${r.R.r[i]!=null?'<br>A:C ratio: '+r.R.r[i].toFixed(2):''}`)};
   hit.onpointerleave=()=>{hide();hx.setAttribute('opacity',0)};
 }
 
@@ -333,7 +346,8 @@ function drawLoad(){
   const ticks=nice(Math.max(...a7,...c.filter(v=>v!=null),...md,...d,1));
   const {X,Y,h}=axes(W,H,m,-0.5,n-0.5,0,ticks[ticks.length-1],ticks,kfmt,xlabels());
   const bw=Math.max(2,(W-m.l-m.r)/n-3);let s=h;
-  d.forEach((v,i)=>{if(v>0)s+=`<rect x="${X(i)-bw/2}" y="${Y(v)}" width="${bw}" height="${Y(0)-Y(v)}" rx="2" fill="${KC[kind[i]]||'var(--neutral)'}" opacity=".8"/>`});
+  const parts=D.x[P.cur].parts[met];
+  d.forEach((v,i)=>{if(!(v>0))return;let acc=0;for(const kk of ['match','train','rtp','comp']){const pv=parts[i][kk];if(!pv)continue;s+=`<rect x="${X(i)-bw/2}" y="${Y(acc+pv)}" width="${bw}" height="${Y(acc)-Y(acc+pv)}" fill="${KC[kk]}" opacity=".85"/>`;acc+=pv}});
   const ln=(arr,col,w,dash)=>{let p='',on=false;arr.forEach((v,i)=>{if(v==null){on=false;return}p+=(on?'L':'M')+X(i)+' '+Y(v);on=true});return `<path d="${p}" fill="none" stroke="${col}" stroke-width="${w}" ${dash?'stroke-dasharray="5 4"':''} stroke-linejoin="round"/>`};
   s+=ln(md,'var(--mute)',1.5,true)+ln(c,'var(--s2)',2)+ln(a7,'var(--ink)',2.5);
   R.r.forEach((v,i)=>{if(v!=null&&v>1.3)s+=`<circle cx="${X(i)}" cy="${Y(a7[i])}" r="5" fill="${v>1.5?'var(--crit)':'var(--warn)'}" stroke="var(--card)" stroke-width="2"/>`});
@@ -452,9 +466,65 @@ function injuryTab(){
   for(const d of document.querySelectorAll('#watch [data-p]'))d.onclick=()=>{P.cur=d.dataset.p;location.hash='player'};
 }
 
+
+// Projected tab
+let xs='plan',xm='hsr';
+const MN={SEA:'Seattle',MIN:'Minnesota',SD:'San Diego',VAN:'Vancouver',COL:'Colorado',RSL:'Real Salt Lake'};
+function projFlags(scen,metric){
+  const pr=D.proj,days=pr.days,n=days.length,res={};
+  const midx=days.map((d,i)=>d.m?i:-1).filter(i=>i>=0);
+  for(const p of D.players){const S=pr.scen[scen][p.p],ac=S.acwr[metric],cells=[];
+    const minOn=i=>{const j=midx.indexOf(i);return j<0?0:S.min[j]};
+    for(let i=0;i<n;i++){const d=days[i],why=[];let pts=0;const r=ac[i];
+      if(r!=null&&r>1.5){pts+=2;why.push('Projected A:C '+r.toFixed(2))}else if(r!=null&&r>1.3){pts+=1;why.push('Projected A:C '+r.toFixed(2))}
+      let m7=0;for(let j=Math.max(0,i-6);j<=i;j++)m7+=minOn(j);
+      if(m7>225){pts+=2;why.push(m7+' match minutes in 7 days')}else if(m7>180){pts+=1;why.push(m7+' match minutes in 7 days')}
+      const mm=minOn(i);
+      if(d.m&&mm>=60){const prevI=midx.filter(j=>j<i).pop();if(prevI!=null&&i-prevI-1<=3&&minOn(prevI)>=60){pts+=1;why.push('Second 60+ min game with '+(i-prevI-1)+' days between')}
+        if(d.alt){pts+=1;why.push('60+ minutes at altitude')}}
+      if(d.travel&&i>0&&minOn(i-1)>=45){pts+=1;why.push('Travelling the day after playing')}
+      if(d.m&&mm>45&&(p.status==='Manage'||p.status==='Return to play')&&i<=days.findIndex(x=>x.date==='Apr 08')){pts+=2;why.push('Playing '+mm+' min while flagged '+p.status)}
+      if(d.m&&mm>45&&p.p==='P11'&&mm>45&&i<days.findIndex(x=>x.date==='Apr 17')){pts+=2;why.push('Ahead of return-to-play steps')}
+      const under=r!=null&&r<0.8&&!pts;
+      cells.push({pts,why,under,r,m7,mm,load:S.load[metric][i],a7:S.a7[metric][i]})}
+    res[p.p]=cells}
+  return res;
+}
+function projTab(){
+  const pr=D.proj,days=pr.days,n=days.length,F=projFlags(xs,xm),O=projFlags(xs==='plan'?'coach':'plan',xm);
+  const cnt=f=>{let r=0,a=0,u=0,pl=new Set();for(const [p,c] of Object.entries(f))c.forEach(x=>{if(x.pts>=4){r++;pl.add(p)}else if(x.pts>=2)a++;else if(x.under)u++});return{r,a,u,pl:pl.size}};
+  const c=cnt(F),o=cnt(O),on=xs==='plan'?"coach's ask":'our plan';
+  $('#xkpi').innerHTML=[['Red player-days',c.r,`${o.r} under ${on}`],['Amber player-days',c.a,`${o.a} under ${on}`],['Players with a red day',c.pl,`${o.pl} under ${on}`],['Under-loaded player-days',c.u,`${o.u} under ${on}`]].map(([a,b,cmp])=>`<div>${a}<b>${b}</b><small>${cmp}</small></div>`).join('');
+  const svg=$('#xheat'),W=Math.max(760,svg.clientWidth||900),lw=110,top=70,cw=(W-lw)/n,ch=26;
+  const ps=[...D.players].sort((a,b)=>POS.indexOf(a.pos)-POS.indexOf(b.pos)),H=top+ps.length*ch+6;
+  let s='';
+  days.forEach((d,i)=>{const x=lw+i*cw;
+    s+=`<text x="${x+cw/2}" y="12" text-anchor="middle" style="${d.m?'fill:var(--ink);font-weight:700':''}">${d.date.split(' ')[1].replace(/^0/,'')}</text><text x="${x+cw/2}" y="26" text-anchor="middle" style="font-size:10.5px">${d.dt}</text>`;
+    if(d.m)s+=`<rect x="${x+1}" y="32" width="${cw-2}" height="16" rx="3" fill="var(--match)"/><text x="${x+cw/2}" y="44" text-anchor="middle" style="fill:#fff;font-size:10.5px;font-weight:700">${d.m}</text>`;
+    if(d.travel)s+=`<rect x="${x+1}" y="51" width="${cw-2}" height="12" rx="3" fill="var(--neutral)"/><text x="${x+cw/2}" y="60.5" text-anchor="middle" style="font-size:9.5px;fill:var(--ink)">travel</text>`;
+    if(d.alt)s+=`<text x="${x+cw/2}" y="${top-4}" text-anchor="middle" style="font-size:9.5px;fill:var(--ink)">altitude</text>`;
+    s+=`<rect class="xd" data-d="${i}" x="${x}" y="0" width="${cw}" height="${top-4}" fill="transparent"/>`});
+  s+=`<text x="0" y="44" style="font-size:11px">Matches</text><text x="0" y="60" style="font-size:11px">Travel</text>`;
+  ps.forEach((p,j)=>{const y=top+j*ch,cells=F[p.p],S=pr.scen[xs][p.p];const tot=S.min.reduce((a,b)=>a+b,0),st=S.min.filter(m=>m>=60).length;
+    s+=`<text x="0" y="${y+ch/2+4}" style="fill:var(--ink);font-weight:${p.status==='Manage'?700:500}">${esc(p.p)}</text><text x="34" y="${y+ch/2+4}" style="font-size:11px">${esc(p.pos)} · ${tot}′</text>`;
+    cells.forEach((c,i)=>{const col=c.pts>=4?'var(--crit)':c.pts>=2?'var(--warn)':c.under?'#cce3fd':'var(--mid)',x=lw+i*cw;
+      s+=`<rect x="${x+1}" y="${y+1}" width="${cw-2}" height="${ch-2}" rx="3" fill="${col}"/>`;
+      if(days[i].m&&c.mm)s+=`<text x="${x+cw/2}" y="${y+ch/2+4}" text-anchor="middle" style="fill:${c.pts>=4?'#fff':'#11201a'};font-weight:600;font-size:11px">${c.mm}</text>`;
+      s+=`<rect class="xc" data-p="${esc(p.p)}" data-i="${i}" x="${x}" y="${y}" width="${cw}" height="${ch}" fill="transparent"/>`})});
+  svg.setAttribute('height',H);svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.style.width=W+'px';svg.innerHTML=s;
+  const u={hsr:'m',srpe:'AU',dist:'m',spr:'m'}[xm];
+  for(const el of svg.querySelectorAll('.xc')){el.onpointermove=e=>{const c=F[el.dataset.p][+el.dataset.i],d=days[+el.dataset.i];
+    show(e,`<b>${esc(el.dataset.p)} · ${d.dow} ${d.date}</b> (${d.dt}${d.m?', '+MN[d.m]:''})<br>${d.m?'Planned minutes: '+c.mm+'<br>':''}Projected load: ${fmt(c.load)} ${u} · 7-day ${fmt(c.a7)}<br>Projected A:C: ${c.r==null?'–':c.r.toFixed(2)}<br>${c.why.length?'<b>Flags:</b> '+c.why.map(esc).join('; '):c.under?'Under-loaded':'No flags'}`)};el.onpointerleave=hide;el.onclick=()=>{P.cur=el.dataset.p;location.hash='player'}}
+  for(const el of svg.querySelectorAll('.xd')){const d=days[+el.dataset.d];el.onpointermove=e=>show(e,`<b>${d.dow} ${d.date}</b> · ${d.dt}${d.note?'<br>'+esc(d.note):''}`);el.onpointerleave=hide}
+  const midx=days.map((d,i)=>d.m?i:-1).filter(i=>i>=0);
+  $('#xcards').innerHTML=midx.map((i,k)=>{const d=days[i],gap=k?i-midx[k-1]-1:13;const red=[],amb=[];for(const p of ps){const c=F[p.p][i];if(c.pts>=4)red.push(p.p);else if(c.pts>=2)amb.push(p.p)}
+    const ctx=[gap+' full days since last match'];if(days[i-1]?.travel)ctx.push('travel the day before');if(d.alt)ctx.push('altitude');if(d.note.includes('TBD'))ctx.push('kickoff TBD');
+    return `<div class="card"><h3>${d.dow} ${d.date} · ${MN[d.m]}</h3><p class="note">${esc(ctx.join(' · '))}</p><p><span class="flag f-red"><i></i>${red.length} red</span> ${esc(red.join(', ')||'none')}</p><p><span class="flag f-amb"><i></i>${amb.length} amber</span> ${esc(amb.join(', ')||'none')}</p></div>`}).join('');
+}
+
 function seg(el,list,val,set){el.innerHTML=list.map(([k,n])=>`<button type="button" data-k="${k}" aria-pressed="${k===val}">${esc(n)}</button>`).join('');el.onclick=e=>{const b=e.target.closest('button');if(!b)return;for(const x of el.children)x.setAttribute('aria-pressed',x===b);set(b.dataset.k)}}
-const TABS=['gps','wellness','player','injury','summary'];let tab='gps';
-function render(){if(tab==='gps')gpsTab();else if(tab==='wellness')wellTab();else if(tab==='player')playerTab();else if(tab==='injury')injuryTab();}
+const TABS=['gps','wellness','player','injury','projected','summary'];let tab='gps';
+function render(){if(tab==='gps')gpsTab();else if(tab==='wellness')wellTab();else if(tab==='player')playerTab();else if(tab==='injury')injuryTab();else if(tab==='projected')projTab();}
 function route(){const h=location.hash.slice(1);tab=TABS.includes(h)?h:'gps';for(const t of TABS)$('#t-'+t).classList.toggle('on',t===tab);for(const a of document.querySelectorAll('.tabs a'))a.toggleAttribute('aria-current',a.dataset.t===tab)||a.removeAttribute('aria-current');for(const a of document.querySelectorAll('.tabs a'))if(a.dataset.t===tab)a.setAttribute('aria-current','page');render();if(h)scrollTo(0,0)}
 function boot(d){
   D=d;
@@ -464,10 +534,13 @@ function boot(d){
   $('#wscale').innerHTML='<span style="width:auto;height:auto;margin-right:8px">Worse</span>'+ZB.map(b=>`<span style="background:${b[2]}"></span>`).join('')+'<span style="width:auto;height:auto;margin-left:8px">Better</span><span style="width:auto;height:auto;margin-left:18px">z: below -2, -1.5, -1, -0.5, normal, +0.5, +1, +1.5, above +2 · dashed = no data</span>';
   $('#psel').innerHTML=D.players.map(p=>`<option value="${esc(p.p)}">${esc(p.p)} · ${esc(p.pos)} · ${esc(p.status)}</option>`).join('');$('#psel').onchange=e=>{P.cur=e.target.value;playerTab()};
   seg($('#mseg'),MET,met,k=>{met=k;playerTab()});
+  seg($('#xseg'),[['plan','Our plan (rotation)'],['coach',"Coach's ask (same XI every game)"]],xs,k=>{xs=k;projTab()});
+  seg($('#xmseg'),[['hsr','HSR'],['srpe','sRPE'],['dist','Distance'],['spr','Sprint']],xm,k=>{xm=k;projTab()});
+  for(const el of document.querySelectorAll('.info')){const f=e=>{const r=el.getBoundingClientRect();show({clientX:r.right,clientY:r.bottom},esc(el.dataset.info))};el.onpointerenter=f;el.onfocus=f;el.onpointerleave=hide;el.onblur=hide;el.onclick=f}
   summaryTab();addEventListener('hashchange',route);route();
   let raf=0,lw=innerWidth;const ro=new ResizeObserver(()=>{if(innerWidth===lw)return;lw=innerWidth;cancelAnimationFrame(raf);raf=requestAnimationFrame(render)});ro.observe(document.body);
 }
-const logo=$('#logo');logo.onload=()=>logo.hidden=false;logo.onerror=()=>logo.remove();logo.src='logo.png';
+const logo=$('#logo');logo.onload=()=>logo.hidden=false;logo.onerror=()=>logo.remove();logo.src='logo.svg';
 fetch('data.json').then(r=>r.json()).then(boot).catch(err=>{document.querySelector('main .wrap').insertAdjacentHTML('afterbegin','<p>Could not load the data file.</p>');console.error(err)});
 }
 </script>

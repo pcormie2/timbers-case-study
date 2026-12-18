@@ -107,6 +107,8 @@ for p in players:
                'nb_r_pct': round(float((nl['Right peak force (N)'] / nbase_r - 1) * 100), 1) if nbase_r == nbase_r else None,
                'nb_l_pct': round(float((nl['Left peak force (N)'] / nbase_l - 1) * 100), 1) if nbase_l == nbase_l else None,
                'cmj_series': [[f"{r.Date:%b %d}", r['CMJ height (cm)']] for _, r in fd[fd['Player ID'] == p].iterrows() if r['CMJ height (cm)'] == r['CMJ height (cm)']],
+               'nbr_series': [[f"{r.Date:%b %d}", r['Right peak force (N)']] for _, r in nb[nb['Player ID'] == p].iterrows() if r['Right peak force (N)'] == r['Right peak force (N)']],
+               'nbl_series': [[f"{r.Date:%b %d}", r['Left peak force (N)']] for _, r in nb[nb['Player ID'] == p].iterrows() if r['Left peak force (N)'] == r['Left peak force (N)']],
                'asym_series': [[f"{r.Date:%b %d}", r['Asymmetry (%)']] for _, r in nb[nb['Player ID'] == p].iterrows() if r['Asymmetry (%)'] == r['Asymmetry (%)']]}
 
 # ---------- flags per player ----------
@@ -181,13 +183,65 @@ for p in players:
         'well': [None if v != v else int(v) for v in z.well_raw.reindex(days)],
         'hrv': [None if v != v else round(float(np.exp(v)), 1) for v in z.hrv_raw.reindex(days)],
         'rhr': [None if v != v else float(v) for v in z.rhr_raw.reindex(days)],
-        'cmj': vald.get(p, {}).get('cmj_series', []), 'asym': vald.get(p, {}).get('asym_series', []),
+        'cmj': vald.get(p, {}).get('cmj_series', []), 'asym': vald.get(p, {}).get('asym_series', []), 'nbr': vald.get(p, {}).get('nbr_series', []), 'nbl': vald.get(p, {}).get('nbl_series', []),
     }
 # squad median of 7-day sums by day (outfield, excl P11/P20)
 med = {k: [int(np.median([roll[p]['a7'][k].iloc[i] for p in ref.index])) for i in range(len(days))] for k in metrics}
 
+
+# ---------- extra data for the multi-tab view ----------
+g['kind'] = np.where(g.Session.eq('Match'), 'match', 'train')
+inj = g['Player ID'].eq('P11') & (g.Date > '2027-03-13')
+g.loc[inj, 'kind'] = 'rtp'
+g['dur'] = g['Duration (min)']
+kind_rank = {'match': 3, 'rtp': 2, 'train': 1}
+dk = g.assign(r=g.kind.map(kind_rank)).sort_values('r').groupby(['Player ID', 'Date']).kind.last()
+durd = g.groupby(['Player ID', 'Date']).dur.sum()
+vmax = g.groupby(['Player ID', 'Date'])['Max speed (km/h)'].max()
+dtype = w.set_index(['Player ID', 'Date'])['Day type']
+oz = o.copy()
+oz.loc[bad, ['HRV rMSSD (ms)', 'Resting HR (bpm)', 'Readiness score']] = np.nan
+wcols = {'Total (5-25)': 'wtot', 'Sleep (1-5)': 'wsleep', 'Fatigue (1-5)': 'wfat', 'Soreness (1-5)': 'wsore', 'Stress (1-5)': 'wstress', 'Mood (1-5)': 'wmood'}
+ocols = {'Sleep duration (h)': 'osleep', 'Sleep score': 'oscore', 'HRV rMSSD (ms)': 'hrv', 'Resting HR (bpm)': 'rhr', 'Readiness score': 'oready'}
+wo2 = w.merge(oz, on=['Date', 'Player ID'], how='left').rename(columns={**wcols, **ocols})
+WZ = {}
+for p, d in wo2.groupby('Player ID'):
+    d = d.sort_values('Date').set_index('Date').reindex(days)
+    res = {}
+    for k in list(wcols.values()) + list(ocols.values()):
+        s = d[k].astype(float)
+        base = np.log(s) if k == 'hrv' else s
+        mu = base.shift(1).rolling(21, min_periods=5).mean(); sd = base.shift(1).rolling(21, min_periods=5).std()
+        z = (base - mu) / sd.replace(0, np.nan)
+        if k == 'rhr':
+            z = -z
+        z = z.clip(-4, 4)
+        res[k] = [None if v != v else (round(float(v), 2) if k not in ('wtot','wsleep','wfat','wsore','wstress','wmood','oscore','oready','rhr') else float(v)) for v in s]
+        res[k + '_z'] = [None if v != v else round(float(v), 2) for v in z]
+    res['sore_loc'] = [v if isinstance(v, str) else '' for v in d['Soreness location']]
+    res['onote'] = [v if isinstance(v, str) else '' for v in d['Notes']]
+    WZ[p] = res
+for p in [x for x in players if x not in WZ]:
+    WZ[p] = {}
+X = {}
+for p in players:
+    dd = roll[p]['d']
+    acwr_t = {}
+    for k in metrics:
+        a7 = roll[p]['a7'][k]; c = roll[p]['c28'][k]
+        r = (a7 / c.replace(0, np.nan))
+        acwr_t[k] = [None if (i < 20 or v != v) else round(float(v), 2) for i, v in enumerate(r)]
+    X[p] = {
+        'kind': [dk.get((p, d), '') for d in days],
+        'dtype': [dtype.get((p, d), '') for d in days],
+        'dur': [int(durd.get((p, d), 0)) for d in days],
+        'vmax': [None if (p, d) not in vmax.index else float(vmax[(p, d)]) for d in days],
+        'acwr': acwr_t,
+        'sessions': [{'date': f"{r.Date:%b %d}", 'dt': r['Day type'], 'ses': r.Session, 'kind': r.kind, 'dur': int(r.dur), 'dist': int(r.dist), 'hsr': int(r.hsr), 'spr': int(r.spr), 'acc': int(r.acc), 'vmax': float(r['Max speed (km/h)']), 'pmax': float(r['% of max speed']), 'srpe': int(r.srpe), 'note': r.Notes if isinstance(r.Notes, str) else ''} for _, r in g[g['Player ID'] == p].sort_values('Date').iterrows()],
+    }
+
 data = {'days': [f"{d:%b %d}" for d in days], 'dow': [f"{d:%a}" for d in days], 'players': rows, 'ts': ts, 'med': med,
-        'outliers': outl, 'dq': dq, 'squad_ref': list(ref.index)}
+        'outliers': outl, 'dq': dq, 'squad_ref': list(ref.index), 'x': X, 'wz': WZ}
 json.dump(data, open(OUT, 'w'), default=lambda v: None if v != v else float(v))
 
 pd.set_option('display.width', 250)

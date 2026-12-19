@@ -142,8 +142,8 @@ details summary{font-weight:600}
 <main class="pad"><div class="wrap">
 
 <section class="tab" id="t-coach">
-<div class="chead"><div><h2 id="ctitle">Squad status</h2><div class="note" id="csub"></div></div><div style="display:flex;gap:10px;align-items:end;flex-wrap:wrap"><label class="noprint">Flag method<select class="fmsel"><option value="rolling">Rolling A:C</option><option value="ewma">EWMA A:C</option><option value="uncoupled">Uncoupled A:C</option><option value="z">Within-player z-score</option><option value="wow">Week-to-week change</option><option value="mono">Monotony (Foster)</option></select></label><button type="button" id="cprint" class="btn">Print or save as PDF</button></div></div>
-<div class="lg"><span id="clg" style="display:contents"></span><span class="info" tabindex="0" data-info="Each load bar shows the selected flag method for that metric (choose it in Flag method). Top speed is the days since the player last went over 90% of his season best. Wellness is his 3-day average z-score against his own previous 21 days. Flags combine load, wellness, HRV, jump and hamstring tests (see Risk summary).">i</span></div>
+<div class="chead"><div><h2 id="ctitle">Squad status</h2><div class="note" id="csub"></div></div><div style="display:flex;gap:10px;align-items:end;flex-wrap:wrap"><label class="noprint">Report date<select id="cdate"></select></label><label class="noprint">Flag method<select class="fmsel"><option value="rolling">Rolling A:C</option><option value="ewma">EWMA A:C</option><option value="uncoupled">Uncoupled A:C</option><option value="z">Within-player z-score</option><option value="wow">Week-to-week change</option><option value="mono">Monotony (Foster)</option></select></label><button type="button" id="cprint" class="btn">Print or save as PDF</button></div></div>
+<div class="lg"><span id="clg" style="display:contents"></span><span class="info" tabindex="0" data-info="Each load bar shows the selected flag method for that metric (choose it in Flag method). Top speed is the days since the player last went over 90% of his season best. Wellness is his 3-day average z-score against his own previous 21 days. On Apr 2 the flag is the full assessment (see Risk summary). For earlier dates it is rule-based: one trigger is yellow; two triggers, or one at the red level, is red. Triggers: a load bar amber (red level if red), wellness z at or below -1.5 (-2), HRV z at or below -1.5 or resting HR z at or above +1.5 (3-day average), latest NordBord asymmetry 10% or more (15%), or injured.">i</span></div>
 <div class="card ctab"><table id="ctab"><thead><tr><th>Player</th><th>Distance</th><th>HSR</th><th>Sprint</th><th>Acc/dec</th><th>sRPE</th><th class="num">Days since 90%+ speed</th><th class="num">Wellness z</th><th>Flag</th></tr></thead><tbody></tbody></table></div>
 </section>
 
@@ -618,19 +618,40 @@ function projTab(){
 // Coach summary
 const FLAG={'Manage':['Red','var(--crit)'],'Return to play':['Red','var(--crit)'],'Monitor':['Yellow','var(--warn)'],'Available':['Green','var(--good)']};
 const SHORT={P07:'HSR 7d 3,116 m (squad z +3.2). Wellness 21 to 12, HRV down 5 nights, RHR 55 to 63, CMJ -7.5%.',P14:'Sprint 7d 693 m (squad z +2.4). R hamstring tight 3 days, NordBord R -21%, asymmetry 18%.',P11:'Grade 2 R hamstring, day 20. NordBord asymmetry 14%, CMJ -5.5%, top speed 93%.',P04:'Wellness about 20 to 12-13 since Mar 28, about 5 h sleep. Oura data frozen since Mar 29.',P20:'Promoted Mar 25. 7-day load ratios 2.0 to 2.5 across all metrics.',P09:'Wellness 11/25 on Mar 31 (calves), 22 next day. HRV normal.'};
+let CD=null;
 function coachTab(){
-  const n=D.days.length,c={Red:0,Yellow:0,Green:0};D.players.forEach(p=>c[FLAG[p.status][0]]++);
-  $('#ctitle').textContent=`Squad status before Seattle: ${c.Red} red, ${c.Yellow} yellow, ${c.Green} green`;
-  $('#csub').textContent='Data to Fri Apr 2, 2027 · next match Sat Apr 3 at Seattle · load flags: '+FMS[FM].name;
+  const n=D.days.length;if(CD==null)CD=n-1;const sel=$('#cdate');
+  if(!sel.options.length){sel.innerHTML=D.days.map((d,i)=>i>=20?`<option value="${i}">${D.dow[i]} ${d.replace(' 0',' ')}</option>`:'').join('');sel.onchange=()=>{CD=+sel.value;coachTab()}}
+  sel.value=CD;const d=CD,latest=d===n-1,M=FMS[FM];
+  const m3=a=>{const v=a.slice(Math.max(0,d-2),d+1).filter(x=>x!=null);return v.length?v.reduce((x,y)=>x+y,0)/v.length:null};
+  const KS=[['dist','Distance'],['hsr','HSR'],['spr','Sprint'],['acc','Acc/dec'],['srpe','sRPE']];
+  const rows=D.players.map(p=>{const t=D.ts[p.p],RR={};for(const [k] of KS)RR[k]=roll(t.day[k],'sum');
+    const sp=D.x[p.p].pmax;let ds=null;for(let i=d;i>=0;i--)if(sp[i]!=null&&sp[i]>90){ds=d-i;break}
+    const z=m3(t.zwell),zh=m3(t.zhrv),zr=m3(t.zrhr),dn=s=>{const [m,x]=s.split(' ');return (m==='Mar'?0:31)+ +x},cur=dn(D.days[d]);
+    const as=(t.asym||[]).filter(r=>dn(r[0])<=cur).pop();
+    let flag,note,score=0;
+    if(latest){flag=FLAG[p.status];note=SHORT[p.p]||(ds!=null&&ds>=7?ds+' days since 90%+ speed.':'No flags.');score=p.score}
+    else{const tr=[];let redl=false;
+      for(const [k,nm] of KS){const lv=RR[k].lv[d];if(lv>0){tr.push(nm+' '+M.f(RR[k].r[d]));if(lv>=2)redl=true}}
+      const lt=tr.length?[tr.join(', ')]:[];if(tr.length)score+=2;
+      if(z!=null&&z<=-1.5){lt.push('wellness z '+z.toFixed(1));if(z<=-2)redl=true}
+      if(zh!=null&&zh<=-1.5)lt.push('HRV z '+zh.toFixed(1));else if(zr!=null&&zr>=1.5)lt.push('resting HR z +'+zr.toFixed(1));
+      if(as&&as[1]>=10){lt.push('NordBord asymmetry '+as[1]+'% ('+as[0].replace(' 0',' ')+')');if(as[1]>=15)redl=true}
+      const inj=p.p==='P11'&&cur>=dn('Mar 13');if(inj){lt.unshift('Injured Mar 13, grade 2 R hamstring');redl=true}
+      flag=redl||lt.length>=2?FLAG.Manage:lt.length?FLAG.Monitor:FLAG.Available;score+=lt.length+(redl?5:0);
+      note=lt.length?lt.join('. ').replace(/^./,c=>c.toUpperCase())+'.':(ds!=null&&ds>=7?ds+' days since 90%+ speed.':'No flags.')}
+    return {p,RR,ds,z,flag,note,score}});
+  const c={Red:0,Yellow:0,Green:0};rows.forEach(r=>c[r.flag[0]]++);
+  $('#ctitle').textContent=`Squad status${latest?' before Seattle':' on '+D.dow[d]+' '+D.days[d].replace(' 0',' ')}: ${c.Red} red, ${c.Yellow} yellow, ${c.Green} green`;
+  $('#csub').textContent=`Data to ${D.dow[d]} ${D.days[d].replace(' 0',' ')}, 2027${latest?' · next match Sat Apr 3 at Seattle':' · rule-based flags'} · load flags: ${M.name}`;
   const ord={Red:0,Yellow:1,Green:2},POSO=p=>POS.indexOf(p.pos);
-  const ps=[...D.players].sort((a,b)=>ord[FLAG[a.status][0]]-ord[FLAG[b.status][0]]||b.score-a.score||POSO(a)-POSO(b));
-  const M=FMS[FM],pc=v=>Math.max(0,Math.min(100,(v-M.lo)/(M.hi-M.lo)*100));
-  const bar=(p,k)=>{const R=roll(D.ts[p.p].day[k],'sum'),r=R.r[n-1];if(r==null)return '<span class="note">–</span>';const col=lvc(R.lv[n-1]);
+  rows.sort((a,b)=>ord[a.flag[0]]-ord[b.flag[0]]||b.score-a.score||POSO(a.p)-POSO(b.p));
+  const pc=v=>Math.max(0,Math.min(100,(v-M.lo)/(M.hi-M.lo)*100));
+  const bar=(R)=>{const r=R.r[d];if(r==null)return '<span class="note">–</span>';const col=lvc(R.lv[d]);
     const a=M.ref==null?0:pc(M.ref),b=pc(r),l=Math.min(a,b),w=Math.max(2,Math.abs(b-a));
-    return `<div class="mb" title="7-day ${fmt(R.a7[n-1])} vs 28-day weekly avg ${fmt(R.c28[n-1])}"><b>${M.f(r)}</b><span class="mt"><i style="left:${M.ref==null?0:l}%;width:${M.ref==null?b:w}%;background:${col}"></i>${M.ref==null?'':`<u style="left:${a}%"></u>`}</span></div>`};
+    return `<div class="mb" title="7-day ${fmt(R.a7[d])} vs 28-day weekly avg ${fmt(R.c28[d])}"><b>${M.f(r)}</b><span class="mt"><i style="left:${M.ref==null?0:l}%;width:${M.ref==null?b:w}%;background:${col}"></i>${M.ref==null?'':`<u style="left:${a}%"></u>`}</span></div>`};
   $('#clg').innerHTML=`<span><i class="b" style="background:#cce3fd"></i>${M.low==null?'':'Under '+M.f(M.low)}</span><span><i class="b" style="background:var(--neutral)"></i>Normal</span><span><i class="b" style="background:var(--warn)"></i>Over ${M.f(M.amb)}</span><span><i class="b" style="background:var(--crit)"></i>Over ${M.f(M.red)}</span><span>${esc(M.desc)}</span>`;if(M.low==null)$('#clg').firstElementChild.remove();
-  $('#ctab tbody').innerHTML=ps.map(p=>{const f=FLAG[p.status],sp=D.x[p.p].pmax;let ds=null;for(let i=n-1;i>=0;i--)if(sp[i]!=null&&sp[i]>90){ds=n-1-i;break}
-    const z=p.zwell;return `<tr data-p="${esc(p.p)}" style="cursor:pointer"><td style="white-space:nowrap"><span class="pname">${esc(p.p)}</span>${/injured/i.test(p.role)?CROSS:''} <span class="note">${esc(p.pos)}</span></td>${['dist','hsr','spr','acc','srpe'].map(k=>`<td>${bar(p,k)}</td>`).join('')}<td class="num"${ds!=null&&ds>=7?' style="color:var(--crit);font-weight:700"':''}>${ds==null?'–':ds}</td><td class="num">${z==null?'–':`<span class="chip" style="background:${zc(z)};color:${zink(z)}">${(z>0?'+':'')+z.toFixed(1)}</span>`}</td><td><span class="fl"><i style="background:${f[1]}"></i>${f[0]}</span> <span class="fr">${esc(SHORT[p.p]||(ds!=null&&ds>=7?ds+' days since 90%+ speed.':'No flags.'))}</span></td></tr>`}).join('');
+  $('#ctab tbody').innerHTML=rows.map(({p,RR,ds,z,flag:f,note})=>`<tr data-p="${esc(p.p)}" style="cursor:pointer"><td style="white-space:nowrap"><span class="pname">${esc(p.p)}</span>${/injured/i.test(p.role)?CROSS:''} <span class="note">${esc(p.pos)}</span></td>${KS.map(([k])=>`<td>${bar(RR[k])}</td>`).join('')}<td class="num"${ds!=null&&ds>=7?' style="color:var(--crit);font-weight:700"':''}>${ds==null?'–':ds}</td><td class="num">${z==null?'–':`<span class="chip" style="background:${zc(z)};color:${zink(z)}">${(z>0?'+':'')+z.toFixed(1)}</span>`}</td><td><span class="fl"><i style="background:${f[1]}"></i>${f[0]}</span> <span class="fr">${esc(note)}</span></td></tr>`).join('');
   for(const tr of document.querySelectorAll('#ctab tbody tr'))tr.onclick=()=>{P.cur=tr.dataset.p;location.hash='player'};
 }
 

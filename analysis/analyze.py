@@ -271,17 +271,21 @@ sched = [  # date, day type, match key, travel, note
  ('2027-04-21','MD','COL',False,'Home vs Colorado'),('2027-04-22','MD+1',None,False,''),
  ('2027-04-23','MD-1',None,True,'Fly to Salt Lake City, 1.5 h'),('2027-04-24','MD','RSL',False,'Away at Real Salt Lake, altitude about 4,500 ft')]
 MK = ['SEA','MIN','SD','VAN','COL','RSL']
-PLAN_MIN = {
- 'P01':[90,90,90,90,90,90],'P02':[0]*6,'P03':[90,90,0,90,90,90],'P05':[90,90,90,90,0,90],'P16':[0,0,90,0,90,20],'P21':[0]*6,
+PLAN_MIN = {  # each match sums to 990 (11 x 90); subs replace starters' minutes
+ 'P01':[90,90,90,90,90,90],'P02':[0]*6,'P03':[90,90,0,90,90,90],'P05':[90,90,90,90,0,90],'P16':[0,0,90,0,90,0],'P21':[0]*6,
  'P04':[60,90,0,90,90,75],'P06':[90,0,90,90,60,90],'P17':[30,0,90,0,0,15],'P18':[0,90,0,0,30,0],
- 'P07':[30,60,0,90,30,75],'P08':[90,90,30,90,90,30],'P09':[90,60,90,90,0,90],'P15':[60,30,90,0,90,0],'P20':[0]*6,
- 'P10':[90,90,60,90,60,60],'P11':[0,0,20,45,60,75],'P14':[0,0,30,70,30,75],'P19':[90,90,60,20,60,15],
- 'P12':[90,60,90,90,30,90],'P13':[0,30,60,0,60,0],'P22':[0,0,0,0,30,0]}
+ 'P07':[30,60,0,90,30,60],'P08':[90,90,30,90,90,30],'P09':[90,90,90,90,0,90],'P15':[60,30,90,0,90,0],'P20':[0]*6,
+ 'P10':[90,90,60,90,60,90],'P11':[0,0,20,45,60,75],'P14':[0,0,30,45,30,75],'P19':[90,90,70,0,60,15],
+ 'P12':[90,60,90,90,30,90],'P13':[0,30,60,0,60,15],'P22':[0,0,0,0,30,0]}
 starters = [p for p in players if roster.set_index('Player ID').loc[p,'Squad role'] == 'Starter']
 COACH_MIN = {p: ([90]*6 if p in starters else [0]*6) for p in players}
-for p in ['P19','P15','P13']:
-    COACH_MIN[p] = [20]*6
+for st_, sub_ in [('P07','P15'),('P10','P19'),('P12','P13')]:  # usual late subs
+    COACH_MIN[st_] = [70]*6; COACH_MIN[sub_] = [20]*6
 COACH_MIN['P11'] = PLAN_MIN['P11']
+COACH_MIN['P14'] = [90 - m for m in PLAN_MIN['P11']]  # P11 comes on for P14
+for M in (PLAN_MIN, COACH_MIN):
+    for j in range(6):
+        assert sum(M[p][j] for p in M) == 990, (j, sum(M[p][j] for p in M))
 # per-player day-type means (full training sessions)
 pos = roster.set_index('Player ID').Position
 tr = g[(g.Session == 'Training') & (g['dur'] >= 50) & g['Day type'].isin(['MD-4','MD-3','MD-2','MD-1'])]
@@ -315,7 +319,7 @@ for scen, MINS in [('plan', PLAN_MIN), ('coach', COACH_MIN)]:
             for (dt, dty, mk, trv, note) in sched:
                 if mk:
                     m = mins[MK.index(mk)]
-                    v = per_min * m + (topup if m < 45 and p != 'P11' else 0)
+                    v = per_min * m + (topup * max(0, 1 - m / 60) if p != 'P11' else 0)
                     if p == 'P11' and m == 0: v = dtm['MD-1'] * 0.8
                 else:
                     v = dtm[dty]

@@ -104,6 +104,21 @@ svg text{font:12px Inter,sans-serif;fill:var(--mute)}
  header{padding-top:8px;background:#0b3d26 !important}header .tabs,.btn,.info,#tip,.noprint{display:none !important}h1{font-size:22px}#logo{height:44px}.hrow .k{font-size:10px;margin-top:2px}
  main{padding:6px 0 0}#t-coach{zoom:.8}#ctab td:last-child{min-width:330px}.mb{min-width:80px}.mt{min-width:40px}.pad{padding-left:6mm;padding-right:6mm}section.tab{display:none !important}#t-coach{display:block !important}
  .card,.cact div{border-color:#ddd;box-shadow:none}#ctab td{padding:2px 6px;font-size:10.5px}#ctab th{padding:3px 6px;font-size:10px}.fr{font-size:10px}.lg{font-size:10px;margin:2px 0 6px}.cact{margin-top:6px}.cact div{font-size:10.5px;padding:6px 8px}h2{font-size:18px}.mt{height:8px}}
+.scen{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px}
+.sc{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:12px 14px;text-align:left;font:inherit;color:inherit;cursor:pointer;min-height:44px}
+.sc[aria-pressed=true]{border-color:var(--field);box-shadow:0 0 0 2px var(--field) inset}
+.sc h3{font-size:17px;margin-bottom:2px}.sc .note{margin-bottom:8px}.sc .nums{display:flex;gap:16px;flex-wrap:wrap}.sc .nums div{font-size:12.5px;color:var(--mute)}.sc .nums b{display:block;font:600 22px/1.1 Outfit,sans-serif;color:var(--ink)}
+#rot{font-size:13.5px;min-width:900px}#rot th{text-align:center;white-space:normal;vertical-align:bottom}#rot th.bl{background:light-dark(#eef3ef,#1a251f);border-bottom:2px solid var(--field);color:var(--ink)}
+#rot th.bl small{display:block;font-weight:400;color:var(--mute);font-size:12px}
+#rot td{padding:3px 4px;text-align:center}#rot td:first-child{text-align:left;white-space:nowrap}
+#rot tr.grp td{background:transparent;font-weight:700;color:var(--mute);font-size:12px;padding-top:10px;text-align:left}
+#rot td.bk{border-left:2px solid var(--line)}
+.ms{position:relative;display:inline-block}.ms select{min-height:34px;font-size:14px;padding:0 4px;width:62px;border-radius:6px;font-weight:600;text-align:center}
+.ms select.st{background:light-dark(#d9f2dc,#1d3a22)}.ms select.bn{background:light-dark(#fff1c7,#3a3016)}.ms select.rs{background:var(--mid);color:var(--mute);font-weight:400}
+.ms i{position:absolute;top:-3px;right:-3px;width:10px;height:10px;border-radius:50%;border:2px solid var(--card)}
+#rot tfoot td{font-weight:600;font-size:12.5px;border-top:2px solid var(--line)}
+.ok{color:var(--good)}.bad{color:var(--crit)}
+details summary{font-weight:600}
 .plan td:first-child{white-space:nowrap;font-weight:600}
 @media (prefers-reduced-motion:reduce){#tip{transition:none}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
@@ -194,6 +209,7 @@ svg text{font:12px Inter,sans-serif;fill:var(--mute)}
 
 <section class="tab" id="t-injury">
 <div class="hd"><h2>P11: right hamstring, projected return</h2><span class="info" tabindex="0" data-info="Grade 2 biceps femoris strain in the Mar 13 match (60th minute), no tendon involvement. Data runs to Apr 2; later steps are projected and each needs the criteria below first, so dates move if he isn't ready.">i</span></div>
+<div class="ctl"><label>Return plan<select class="rtpsel"><option value="std">Standard: full return Apr 24</option><option value="fast">Faster: 90 min at Vancouver, Apr 17</option></select></label><span class="note" id="ibio" style="align-self:center;max-width:620px"></span></div>
 <div class="figs2" id="ifigs"></div>
 <div class="card" style="margin-top:16px">
 <h3>Return timeline</h3>
@@ -216,15 +232,16 @@ svg text{font:12px Inter,sans-serif;fill:var(--mute)}
 
 
 <section class="tab" id="t-projected">
-<div class="hd"><h2>Projected load flags, Apr 3 to 24</h2><span class="info" tabindex="0" data-info="Projection from each player's March averages: training load by day type, match load per minute, and a top-up after any game under 45 minutes. Minutes come from the scenario. Flags add up: projected A:C over 1.3 (+1) or 1.5 (+2), 7-day match minutes over 180 (+1) or 225 (+2), starting again after 3 or fewer days (+1), playing then travelling next day (+1), 60+ minutes at altitude (+1), and playing over 45 minutes while flagged Manage or Return to play before the Apr 8 retest (+2). Amber is 2 to 3 points, red is 4+. Blue is under-loaded (A:C under 0.8).">i</span></div>
-<div class="ctl">
-<div><div class="segl">Scenario</div><div class="seg" id="xseg" role="group" aria-label="Scenario"></div></div>
-<div><div class="segl">Load metric for A:C</div><div class="seg" id="xmseg" role="group" aria-label="Load metric"></div></div>
+<div class="hd"><h2>Rotation planner, Apr 3 to 24</h2><span class="info" tabindex="0" data-info="Pick a scenario, or change any minutes in the grid to make your own. Loads are projected from each player's March data: training by day type, match load per minute, and a top-up after any game under 45 minutes. Flags add up: load flag from the Flag method (amber +1, red +2), over 180 or 225 match minutes in 7 days (+1/+2), a second 60+ min game with 3 or fewer days between (+1), playing then travelling next day (+1), 60+ min at altitude (+1), playing over 45 min while flagged Manage before the Apr 8 retest (+2). Amber is 2 to 3 points, red 4+.">i</span></div>
+<div class="scen" id="xcards"></div>
+<div class="ctl" style="margin-top:12px">
+<div><div class="segl">Load metric</div><div class="seg" id="xmseg" role="group" aria-label="Load metric"></div></div>
+<label>P11 return<select id="xrtp" class="rtpsel"><option value="std">Standard: full return Apr 24</option><option value="fast">Faster: 90 min at Vancouver</option></select></label>
+<label class="noprint">Flag method<select class="fmsel"><option value="rolling">Rolling A:C</option><option value="ewma">EWMA A:C</option><option value="uncoupled">Uncoupled A:C</option><option value="z">Within-player z-score</option><option value="wow">Week-to-week change</option><option value="mono">Monotony (Foster)</option></select></label>
 </div>
-<div class="kpis" id="xkpi"></div>
-<div class="lg"><span><i class="b" style="background:var(--crit)"></i>Red flag</span><span><i class="b" style="background:var(--warn)"></i>Amber flag</span><span><i class="b" style="background:#cce3fd"></i>Under-loaded</span><span><i class="b" style="background:var(--mid)"></i>No flag</span><span>Numbers are planned match minutes</span></div>
-<div class="card scroll"><svg id="xheat" aria-label="Projected load flags by player and day" style="min-width:760px"></svg></div>
-<div class="mcards" id="xcards"></div>
+<div class="lg"><span><i class="b" style="background:light-dark(#d9f2dc,#1d3a22)"></i>Starts (60+ min)</span><span><i class="b" style="background:light-dark(#fff1c7,#3a3016)"></i>Bench minutes</span><span><i class="b" style="background:var(--mid)"></i>Rest</span><span><i class="d" style="background:var(--warn)"></i>Amber flag that day</span><span><i class="d" style="background:var(--crit)"></i>Red flag that day</span></div>
+<div class="card scroll" style="padding:6px 10px"><table id="rot"><thead></thead><tbody></tbody><tfoot></tfoot></table></div>
+<details class="card" style="margin-top:14px"><summary>Day-by-day flags for this scenario</summary><div class="scroll"><svg id="xheat" aria-label="Projected flags by player and day" style="min-width:760px"></svg></div></details>
 </section>
 
 <section class="tab" id="t-summary">
@@ -475,7 +492,7 @@ function summaryTab(){
 
 
 // Injury tab
-const STEPS=[
+const STEPS_ALL={std:[
 ['Injury, indoor rehab','Mar 13','Mar 22',0,'Grade 2 strain. Indoor rehab and strength work.'],
 ['Individual running','Mar 23','Mar 29',0,'Running reintegration, top speed 76% to 89%.'],
 ['Partial team training','Mar 30','Mar 31',0,'Non-contact; MD-3 speed block to 93% max.'],
@@ -485,10 +502,24 @@ const STEPS=[
 ['Full MD-4 and MD-3 block','Apr 13','Apr 14',1,'First full high-intensity days with the team.'],
 ['Up to 45 min','Apr 17','Apr 17',1,'Vancouver, off the bench.'],
 ['Up to 60 min','Apr 21','Apr 21',1,'Colorado, start or bench.'],
-['Start, up to 75 min','Apr 24','Apr 24',1,'Real Salt Lake, if start criteria are met. Full return.']];
+['Start, up to 75 min','Apr 24','Apr 24',1,'Real Salt Lake, if start criteria are met. Full return.']],
+fast:[
+['Injury, indoor rehab','Mar 13','Mar 22',0,'Grade 2 strain. Indoor rehab and strength work.'],
+['Individual running','Mar 23','Mar 29',0,'Running reintegration, top speed 76% to 89%.'],
+['Partial team training','Mar 30','Mar 31',0,'Non-contact; MD-3 speed block to 93% max.'],
+['Full MD-2 and MD-1','Apr 1','Apr 2',0,'Full low-load sessions with the group.'],
+['Full training, daily speed','Apr 3','Apr 7',1,'Train fully plus a 95%+ speed exposure most days; extra eccentric work on recovery days.'],
+['Gate 1 retest','Apr 8','Apr 8',1,'NordBord right ≥ 360 N, asymmetry < 10%, CMJ ≥ 95% of baseline, ≥ 95% top speed reached.'],
+['Bench, up to 45 min','Apr 11','Apr 11',1,'San Diego, second half if Gate 1 passed.'],
+['Full MD-4 and MD-3, Gate 2','Apr 13','Apr 14',1,'Full high-intensity days. Gate 2: HSR ≥ 769 m (his pre-injury MD-3), asymmetry < 8%, NordBord right ≥ 380 N.'],
+['Available for 90 min','Apr 17','Apr 17',1,'Vancouver, end of Block 2 (day 35). Start if Gate 2 passed.'],
+['Bench, up to 30 min','Apr 21','Apr 21',1,'Colorado: altitude and 3 days after a 90, so keep it short.'],
+['Start, 90 min','Apr 24','Apr 24',1,'Real Salt Lake.']]};
 const MATCHES=[['Apr 3','Seattle'],['Apr 7','Minnesota'],['Apr 11','San Diego'],['Apr 17','Vancouver'],['Apr 21','Colorado'],['Apr 24','Real Salt Lake']];
 const dn=s=>{const [m,d]=s.split(' ');return (m==='Mar'?0:31)+ +d};const G0=dn('Mar 13'),G1=dn('Apr 25'),gx=s=>(dn(s)-G0)/(G1-G0)*100;
 function injuryTab(){
+  const STEPS=STEPS_ALL[RTP],F=RTP==='fast';
+  $('#ibio').textContent=F?'Day 35 at Vancouver. Typical grade 2 biceps femoris return is 22 ± 11 days (Ekstrand 2012); BAMIC 2b about 22 days, 2c about 37. Re-injury risk is highest in the biceps femoris, so both gates must pass.':'Day 42 at Real Salt Lake: a conservative margin over the typical grade 2 return of 22 ± 11 days (Ekstrand 2012).';
   const p=D.players.find(x=>x.p==='P11'),t=D.ts.P11,ses=D.x.P11.sessions;
   const nbr=t.nbr,nbl=t.nbl,pre=nbr.filter(r=>r[0]!=='Mar 31'),preR=pre.reduce((a,b)=>a+b[1],0)/pre.length,tgtR=Math.round(preR*0.9);
   const cmjB=t.cmj.filter(r=>r[0]!=='Mar 31'),cmjBase=cmjB.reduce((a,b)=>a+b[1],0)/cmjB.length;
@@ -503,7 +534,7 @@ function injuryTab(){
    ['CMJ height',`≥ ${(cmjBase*0.95).toFixed(1)} cm (95% of baseline)`,lastC+' cm',Math.min(1,lastC/(cmjBase*0.95)),lastC>=cmjBase*0.95],
    ['Top speed in training','≥ 95% of season best',topSpd.toFixed(0)+'%',Math.min(1,topSpd/95),topSpd>=95],
    ['Symptoms','No hamstring soreness reported',sore,sore==='none'?1:0.6,sore==='none']];
-  $('#ifigs').innerHTML=[['Days since injury','20'],['Stage now','Full training'],['Projected bench return','Apr 11'],['Projected full return','Apr 24'],['Criteria met',C.filter(c=>c[4]).length+' of '+C.length]].map(([a,b])=>`<div>${a}<b>${b}</b></div>`).join('');
+  $('#ifigs').innerHTML=[['Days since injury','20'],['Stage now','Full training'],['Projected bench return','Apr 11'],[F?'Available 90 min':'Projected full return',F?'Apr 17':'Apr 24'],['Criteria met',C.filter(c=>c[4]).length+' of '+C.length]].map(([a,b])=>`<div>${a}<b>${b}</b></div>`).join('');
   $('#crit tbody').innerHTML=C.map(([n,tg,l,pr,ok])=>`<tr><td><b>${n}</b></td><td class="note">${tg}</td><td class="num"><b>${esc(l)}</b></td><td><div class="bar"><i style="width:${(pr*100).toFixed(0)}%;background:${ok?'var(--good)':pr>0.9?'var(--warn)':'var(--crit)'}"></i></div></td><td>${ok?'<span class="flag" style="background:light-dark(#dcf5df,#1d3a22)">Met</span>':'<span class="flag f-red"><i></i>Not yet</span>'}</td></tr>`).join('');
   const bars=(id,data,ref,fmtv,lo=0)=>{const svg=$(id),W=svg.clientWidth||500,H=190,m={l:40,r:10,t:14,b:34},n=data.length;const mx=Math.max(...data.map(d=>d[1]),ref)*1.08,tk=nice(mx-lo,4).map(v=>v+lo).filter(v=>v<=mx*1.1);
     const {X,Y,h}=axes(W,H,m,-0.5,n-0.5,lo,tk[tk.length-1],tk,fmtv,null);const bw=Math.min(28,(W-m.l-m.r)/n-4);let s=h;
@@ -523,82 +554,65 @@ function injuryTab(){
 }
 
 
-// Projected tab
-let xs='plan',xm='hsr';
+// Projected tab: rotation planner
+let xs='rotate',xm='hsr',RTP='std',CUSTOM=null;try{const v=localStorage.getItem('rtpPlan');if(v==='fast'||v==='std')RTP=v}catch(e){}
 const MN={SEA:'Seattle',MIN:'Minnesota',SD:'San Diego',VAN:'Vancouver',COL:'Colorado',RSL:'Real Salt Lake'};
-function projFlags(scen,metric){
-  const pr=D.proj,days=pr.days,n=days.length,res={};
-  const midx=days.map((d,i)=>d.m?i:-1).filter(i=>i>=0);
-  for(const p of D.players){const S=pr.scen[scen][p.p],ac=S.acwr[metric],cells=[];
-    const minOn=i=>{const j=midx.indexOf(i);return j<0?0:S.min[j]};
-    for(let i=0;i<n;i++){const d=days[i],why=[];let pts=0;const r=ac[i];
-      if(r!=null&&r>1.5){pts+=2;why.push('Projected A:C '+r.toFixed(2))}else if(r!=null&&r>1.3){pts+=1;why.push('Projected A:C '+r.toFixed(2))}
+const RTPMIN={std:[0,0,20,45,60,75],fast:[0,0,45,90,30,90]};
+const BLOCKS=[['Block 1 · Apr 3 to 11','3 away in 9 days · recover, no MD-4/MD-3',[0,1,2]],['Block 2 · Apr 12 to 17','5 days · MD-4/MD-3 block',[3]],['Block 3 · Apr 18 to 24','3 then 2 days · altitude',[4,5]]];
+const OPTS=[90,75,60,45,30,20,0];
+function scenMins(k){const base=k==='custom'?CUSTOM:D.proj.mins[k==='rotate'?'plan':'coach'];const m={};for(const p in base)m[p]=[...base[p]];if(k!=='custom'){m.P11=[...RTPMIN[RTP]];
+  if(k==='rotate'&&RTP==='fast'){m.P14[3]=20;m.P14[4]=60}
+  // Same XI: P11 takes P14's place once he can play 60+
+  if(k==='same')m.P11.forEach((v,j)=>{if(v>=60)m.P14[j]=v>=90?0:20})}
+  return m}
+function projLoads(p,mins,k,reduce){const R=D.proj.rates[p][k],days=D.proj.days,out=[];const MK=['SEA','MIN','SD','VAN','COL','RSL'];
+  for(const d of days){if(d.m){const m=mins[MK.indexOf(d.m)];let v=R.pm*m+(m<45&&p!=='P11'?R.tu:0);if(p==='P11'&&m===0)v=R.dt['MD-1']*0.8;out.push(v)}
+    else{let v=R.dt[d.dt]??0;if(reduce&&(d.dt==='MD-4'||d.dt==='MD-3')&&mins[2]>=60)v*=0.6;out.push(v)}}return out}
+function projFlags(minsAll,metric,reduce){
+  const days=D.proj.days,n=days.length,res={},midx=days.map((d,i)=>d.m?i:-1).filter(i=>i>=0),i8=days.findIndex(x=>x.date==='Apr 08');
+  for(const p of D.players){const mins=minsAll[p.p],load=projLoads(p.p,mins,metric,reduce),hist=D.ts[p.p].day[metric],R=roll([...hist,...load],'sum'),off=hist.length,cells=[];
+    const minOn=i=>{const j=midx.indexOf(i);return j<0?0:mins[j]};
+    for(let i=0;i<n;i++){const d=days[i],why=[];let pts=0;const lv=R.lv[off+i],r=R.r[off+i];
+      if(lv>0){pts+=lv;why.push(FMS[FM].name+' '+FMS[FM].f(r))}
       let m7=0;for(let j=Math.max(0,i-6);j<=i;j++)m7+=minOn(j);
-      if(m7>225){pts+=2;why.push(m7+' match minutes in 7 days')}else if(m7>180){pts+=1;why.push(m7+' match minutes in 7 days')}
+      if(m7>225){pts+=2;why.push(m7+' match min in 7 days')}else if(m7>180){pts+=1;why.push(m7+' match min in 7 days')}
       const mm=minOn(i);
-      if(d.m&&mm>=60){const prevI=midx.filter(j=>j<i).pop();if(prevI!=null&&i-prevI-1<=3&&minOn(prevI)>=60){pts+=1;why.push('Second 60+ min game with '+(i-prevI-1)+' days between')}
-        if(d.alt){pts+=1;why.push('60+ minutes at altitude')}}
-      if(d.travel&&i>0&&minOn(i-1)>=45){pts+=1;why.push('Travelling the day after playing')}
-      if(d.m&&mm>45&&(p.status==='Manage'||p.status==='Return to play')&&i<=days.findIndex(x=>x.date==='Apr 08')){pts+=2;why.push('Playing '+mm+' min while flagged '+p.status)}
-      if(d.m&&mm>45&&p.p==='P11'&&mm>45&&i<days.findIndex(x=>x.date==='Apr 17')){pts+=2;why.push('Ahead of return-to-play steps')}
-      const under=r!=null&&r<0.8&&!pts;
-      cells.push({pts,why,under,r,m7,mm,load:S.load[metric][i],a7:S.a7[metric][i]})}
+      if(d.m&&mm>=60){const pi=midx.filter(j=>j<i).pop();if(pi!=null&&i-pi-1<=3&&minOn(pi)>=60){pts+=1;why.push('Second 60+ min game, '+(i-pi-1)+' days between')}if(d.alt){pts+=1;why.push('60+ min at altitude')}}
+      if(d.travel&&i>0&&minOn(i-1)>=45){pts+=1;why.push('Travel the day after playing')}
+      if(d.m&&mm>45&&p.status==='Manage'&&i<=i8){pts+=2;why.push('Playing '+mm+' min while flagged Manage')}
+      if(p.p==='P11'&&d.m&&mm>0){const lim=RTPMIN[RTP][midx.indexOf(i)];if(mm>lim){pts+=2;why.push('More than his return plan allows ('+lim+' min)')}}
+      cells.push({pts,why,under:lv<0&&!pts,r,mm,load:load[i],a7:R.a7[off+i]})}
     res[p.p]=cells}
-  return res;
-}
+  return res}
+function summarise(F,minsAll){let r=0,a=0;const pl=new Set();for(const [p,c] of Object.entries(F))c.forEach(x=>{if(x.pts>=4){r++;pl.add(p)}else if(x.pts>=2)a++});
+  const st=D.players.filter(p=>p.role==='Starter'&&p.pos!=='GK');const b1=st.reduce((s,p)=>s+minsAll[p.p].slice(0,3).reduce((a,b)=>a+b,0),0)/st.length;return{r,a,pl:pl.size,b1:Math.round(b1)}}
 function projTab(){
-  const pr=D.proj,days=pr.days,n=days.length,F=projFlags(xs,xm),O=projFlags(xs==='plan'?'coach':'plan',xm);
-  const cnt=f=>{let r=0,a=0,u=0,pl=new Set();for(const [p,c] of Object.entries(f))c.forEach(x=>{if(x.pts>=4){r++;pl.add(p)}else if(x.pts>=2)a++;else if(x.under)u++});return{r,a,u,pl:pl.size}};
-  const c=cnt(F),o=cnt(O),on=xs==='plan'?"coach's ask":'our plan';
-  $('#xkpi').innerHTML=[['Red player-days',c.r,`${o.r} under ${on}`],['Amber player-days',c.a,`${o.a} under ${on}`],['Players with a red day',c.pl,`${o.pl} under ${on}`],['Under-loaded player-days',c.u,`${o.u} under ${on}`]].map(([a,b,cmp])=>`<div>${a}<b>${b}</b><small>${cmp}</small></div>`).join('');
-  const svg=$('#xheat'),W=Math.max(760,svg.clientWidth||900),lw=110,top=70,cw=(W-lw)/n,ch=26;
-  const ps=[...D.players].sort((a,b)=>POS.indexOf(a.pos)-POS.indexOf(b.pos)),H=top+ps.length*ch+6;
-  let s='';
-  days.forEach((d,i)=>{const x=lw+i*cw;
-    s+=`<text x="${x+cw/2}" y="12" text-anchor="middle" style="${d.m?'fill:var(--ink);font-weight:700':''}">${d.date.split(' ')[1].replace(/^0/,'')}</text><text x="${x+cw/2}" y="26" text-anchor="middle" style="font-size:10.5px">${d.dt}</text>`;
-    if(d.m)s+=`<rect x="${x+1}" y="32" width="${cw-2}" height="16" rx="3" fill="var(--match)"/><text x="${x+cw/2}" y="44" text-anchor="middle" style="fill:#fff;font-size:10.5px;font-weight:700">${d.m}</text>`;
-    if(d.travel)s+=`<rect x="${x+1}" y="51" width="${cw-2}" height="12" rx="3" fill="var(--neutral)"/><text x="${x+cw/2}" y="60.5" text-anchor="middle" style="font-size:9.5px;fill:var(--ink)">travel</text>`;
-    if(d.alt)s+=`<text x="${x+cw/2}" y="${top-4}" text-anchor="middle" style="font-size:9.5px;fill:var(--ink)">altitude</text>`;
-    s+=`<rect class="xd" data-d="${i}" x="${x}" y="0" width="${cw}" height="${top-4}" fill="transparent"/>`});
-  s+=`<text x="0" y="44" style="font-size:11px">Matches</text><text x="0" y="60" style="font-size:11px">Travel</text>`;
-  ps.forEach((p,j)=>{const y=top+j*ch,cells=F[p.p],S=pr.scen[xs][p.p];const tot=S.min.reduce((a,b)=>a+b,0),st=S.min.filter(m=>m>=60).length;
-    s+=`<text x="0" y="${y+ch/2+4}" style="fill:var(--ink);font-weight:${p.status==='Manage'?700:500}">${esc(p.p)}</text><text x="34" y="${y+ch/2+4}" style="font-size:11px">${esc(p.pos)} · ${tot}′</text>`;
-    cells.forEach((c,i)=>{const col=c.pts>=4?'var(--crit)':c.pts>=2?'var(--warn)':c.under?'#cce3fd':'var(--mid)',x=lw+i*cw;
-      s+=`<rect x="${x+1}" y="${y+1}" width="${cw-2}" height="${ch-2}" rx="3" fill="${col}"/>`;
-      if(days[i].m&&c.mm)s+=`<text x="${x+cw/2}" y="${y+ch/2+4}" text-anchor="middle" style="fill:${c.pts>=4?'#fff':'#11201a'};font-weight:600;font-size:11px">${c.mm}</text>`;
-      s+=`<rect class="xc" data-p="${esc(p.p)}" data-i="${i}" x="${x}" y="${y}" width="${cw}" height="${ch}" fill="transparent"/>`})});
+  const red=k=>k!=='same';const keys=['rotate','same','custom'];const S={};
+  for(const k of keys){if(k==='custom'&&!CUSTOM)continue;const m=scenMins(k);S[k]={m,F:projFlags(m,xm,red(k))};S[k].s=summarise(S[k].F,m)}
+  const L={rotate:['Rotate','Our plan: one rest game each, cover at SD and COL'],same:['Same XI','Coach\'s ask: starters every game, P07 and P14 included'],custom:['Your edits','Change any minutes below']};
+  $('#xcards').innerHTML=keys.map(k=>{const v=S[k];return `<button type="button" class="sc" data-k="${k}" aria-pressed="${xs===k}"><h3>${L[k][0]}</h3><div class="note">${L[k][1]}</div>${v?`<div class="nums"><div>Red days<b>${v.s.r}</b></div><div>Amber days<b>${v.s.a}</b></div><div>Players with red<b>${v.s.pl}</b></div><div>Block 1 min per starter<b>${v.s.b1}</b></div></div>`:'<div class="note">Edit a cell in the grid to create this.</div>'}${k==='custom'&&v?'<div class="note" style="margin:6px 0 0;text-decoration:underline" data-reset="1">Reset edits</div>':''}</button>`}).join('');
+  for(const b of document.querySelectorAll('#xcards .sc'))b.onclick=e=>{if(e.target.dataset.reset){CUSTOM=null;xs='rotate';projTab();return}if(b.dataset.k==='custom'&&!CUSTOM)return;xs=b.dataset.k;projTab()};
+  const cur=S[xs]||S.rotate,mins=cur.m,F=cur.F,days=D.proj.days,midx=days.map((d,i)=>d.m?i:-1).filter(i=>i>=0);
+  const MK=['SEA','MIN','SD','VAN','COL','RSL'];
+  $('#rot thead').innerHTML=`<tr><th></th>${BLOCKS.map(([t,sub,ix])=>`<th class="bl" colspan="${ix.length}">${t}<small>${sub}</small></th>`).join('')}<th colspan="4">Minutes</th><th></th></tr><tr><th style="text-align:left">Player</th>${midx.map((i,j)=>`<th class="${[0,3,4].includes(j)?'bk':''}">${days[i].m}<small style="display:block;font-weight:400;color:var(--mute)">${days[i].dow} ${days[i].date.split(' ')[1].replace(/^0/,'')}</small></th>`).join('')}<th class="bk">B1</th><th>B2</th><th>B3</th><th>Total</th><th style="text-align:left">Worst flag</th></tr>`;
+  const groups=[['Goalkeepers',['GK']],['Defenders',['CB','FB']],['Midfielders',['CM']],['Forwards',['W','ST']]];
+  let h='';for(const [gn,pos] of groups){h+=`<tr class="grp"><td colspan="12">${gn}</td></tr>`;
+    for(const p of D.players.filter(x=>pos.includes(x.pos)).sort((a,b)=>pos.indexOf(a.pos)-pos.indexOf(b.pos))){const m=mins[p.p],c=F[p.p];let worst=c.reduce((w,x)=>x.pts>w.pts?x:w,{pts:0,why:[]});
+      const blk=ix=>ix.reduce((a,j)=>a+m[j],0);
+      h+=`<tr><td><span class="pname">${esc(p.p)}</span>${/injured/i.test(p.role)?CROSS:''} <span class="note">${esc(p.pos)}</span></td>${m.map((v,j)=>{const f=c[midx[j]],dot=f.pts>=4?'var(--crit)':f.pts>=2?'var(--warn)':'';
+        return `<td class="${[0,3,4].includes(j)?'bk':''}"><span class="ms" title="${esc(f.why.join('; ')||'No flags')}"><select data-p="${esc(p.p)}" data-j="${j}" class="${v>=60?'st':v>0?'bn':'rs'}" aria-label="${esc(p.p)} minutes at ${MK[j]}">${OPTS.map(o=>`<option value="${o}"${o===v?' selected':''}>${o?o+'′':'–'}</option>`).join('')}</select>${dot?`<i style="background:${dot}"></i>`:''}</span></td>`}).join('')}<td class="bk num">${blk([0,1,2])}</td><td class="num">${blk([3])}</td><td class="num">${blk([4,5])}</td><td class="num"><b>${blk([0,1,2,3,4,5])}</b></td><td style="text-align:left">${worst.pts>=4?'<span class="flag f-red"><i></i>Red</span>':worst.pts>=2?'<span class="flag f-amb"><i></i>Amber</span>':'<span class="note">OK</span>'} ${worst.pts>=2?`<span class="note">${esc(worst.why[0]||'')}</span>`:''}</td></tr>`}}
+  $('#rot tbody').innerHTML=h;
+  const starters=j=>D.players.filter(p=>mins[p.p][j]>=60).length,subs=j=>D.players.filter(p=>mins[p.p][j]>0&&mins[p.p][j]<60).length,fl=j=>{let r=0,a=0;for(const p of D.players){const x=F[p.p][midx[j]];if(x.pts>=4)r++;else if(x.pts>=2)a++}return [r,a]};
+  $('#rot tfoot').innerHTML=`<tr><td>Starters (60+)</td>${MK.map((_,j)=>`<td class="${[0,3,4].includes(j)?'bk':''} ${starters(j)===11?'ok':'bad'}">${starters(j)}${starters(j)===11?' ✓':''}</td>`).join('')}<td colspan="5"></td></tr><tr><td>Subs used</td>${MK.map((_,j)=>`<td class="${[0,3,4].includes(j)?'bk':''} ${subs(j)>5?'bad':''}">${subs(j)}</td>`).join('')}<td colspan="5" class="note" style="text-align:left;font-weight:400">Up to 5 subs</td></tr><tr><td>Flags that day</td>${MK.map((_,j)=>{const [r,a]=fl(j);return `<td class="${[0,3,4].includes(j)?'bk':''}">${r?`<span class="bad">${r} red</span> `:''}${a?a+' amber':''}${!r&&!a?'–':''}</td>`}).join('')}<td colspan="5"></td></tr>`;
+  for(const sel of document.querySelectorAll('#rot select'))sel.onchange=()=>{if(xs!=='custom'||!CUSTOM){CUSTOM=scenMins(xs);xs='custom'}CUSTOM[sel.dataset.p][+sel.dataset.j]=+sel.value;projTab()};
+  // day-by-day heatmap
+  const svg=$('#xheat'),n=days.length,W=Math.max(760,svg.clientWidth||900),lw=90,top=56,cw=(W-lw)/n,ch=22;
+  const ps=[...D.players].sort((a,b)=>POS.indexOf(a.pos)-POS.indexOf(b.pos)),H=top+ps.length*ch+6;let s='';
+  days.forEach((d,i)=>{const x=lw+i*cw;s+=`<text x="${x+cw/2}" y="12" text-anchor="middle" style="${d.m?'fill:var(--ink);font-weight:700':''}">${d.date.split(' ')[1].replace(/^0/,'')}</text><text x="${x+cw/2}" y="25" text-anchor="middle" style="font-size:10px">${d.dt}</text>`;if(d.m)s+=`<rect x="${x+1}" y="31" width="${cw-2}" height="14" rx="3" fill="var(--match)"/><text x="${x+cw/2}" y="41.5" text-anchor="middle" style="fill:#fff;font-size:10px;font-weight:700">${d.m}</text>`;else if(d.travel)s+=`<text x="${x+cw/2}" y="42" text-anchor="middle" style="font-size:9.5px">travel</text>`});
+  ps.forEach((p,j)=>{const y=top+j*ch;s+=`<text x="0" y="${y+ch/2+4}" style="fill:var(--ink);font-weight:600">${esc(p.p)}</text><text x="34" y="${y+ch/2+4}" style="font-size:11px">${esc(p.pos)}</text>`;
+    F[p.p].forEach((c,i)=>{const col=c.pts>=4?'var(--crit)':c.pts>=2?'var(--warn)':c.under?'#cce3fd':'var(--mid)',x=lw+i*cw;s+=`<rect x="${x+1}" y="${y+1}" width="${cw-2}" height="${ch-2}" rx="3" fill="${col}"><title>${esc(p.p)} ${days[i].date}: ${esc(c.why.join('; ')||'no flags')}</title></rect>`;if(days[i].m&&c.mm)s+=`<text x="${x+cw/2}" y="${y+ch/2+4}" text-anchor="middle" style="fill:${c.pts>=4?'#fff':'#11201a'};font-size:10.5px;font-weight:600;pointer-events:none">${c.mm}</text>`})});
   svg.setAttribute('height',H);svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.style.width=W+'px';svg.innerHTML=s;
-  const u={hsr:'m',srpe:'AU',dist:'m',spr:'m'}[xm];
-  for(const el of svg.querySelectorAll('.xc')){el.onpointermove=e=>{const c=F[el.dataset.p][+el.dataset.i],d=days[+el.dataset.i];
-    show(e,`<b>${esc(el.dataset.p)} · ${d.dow} ${d.date}</b> (${d.dt}${d.m?', '+MN[d.m]:''})<br>${d.m?'Planned minutes: '+c.mm+'<br>':''}Projected load: ${fmt(c.load)} ${u} · 7-day ${fmt(c.a7)}<br>Projected A:C: ${c.r==null?'–':c.r.toFixed(2)}<br>${c.why.length?'<b>Flags:</b> '+c.why.map(esc).join('; '):c.under?'Under-loaded':'No flags'}`)};el.onpointerleave=hide;el.onclick=()=>{P.cur=el.dataset.p;location.hash='player'}}
-  for(const el of svg.querySelectorAll('.xd')){const d=days[+el.dataset.d];el.onpointermove=e=>show(e,`<b>${d.dow} ${d.date}</b> · ${d.dt}${d.note?'<br>'+esc(d.note):''}`);el.onpointerleave=hide}
-  const midx=days.map((d,i)=>d.m?i:-1).filter(i=>i>=0);
-  $('#xcards').innerHTML=midx.map((i,k)=>{const d=days[i],gap=k?i-midx[k-1]-1:13;const red=[],amb=[];for(const p of ps){const c=F[p.p][i];if(c.pts>=4)red.push(p.p);else if(c.pts>=2)amb.push(p.p)}
-    const ctx=[gap+' full days since last match'];if(days[i-1]?.travel)ctx.push('travel the day before');if(d.alt)ctx.push('altitude');if(d.note.includes('TBD'))ctx.push('kickoff TBD');
-    return `<div class="card"><h3>${d.dow} ${d.date} · ${MN[d.m]}</h3><p class="note">${esc(ctx.join(' · '))}</p><p><span class="flag f-red"><i></i>${red.length} red</span> ${esc(red.join(', ')||'none')}</p><p><span class="flag f-amb"><i></i>${amb.length} amber</span> ${esc(amb.join(', ')||'none')}</p></div>`}).join('');
 }
-
-
-// Coach summary
-const FLAG={'Manage':['Red','var(--crit)'],'Return to play':['Red','var(--crit)'],'Monitor':['Yellow','var(--warn)'],'Available':['Green','var(--good)']};
-const SHORT={P07:'Overreaching: load spike, wellness and HRV down. Limit to 3 starts.',P14:'Right hamstring tight and weak after extra sprints. Rest Seattle, retest Apr 5.',P11:'Hamstring return to play. Bench Apr 11 at earliest, full return Apr 24.',P04:'Wellness and sleep down for a week. Talk to him first.',P20:'Load spike since promotion. Cap minutes, no extras.',P09:'Train as planned. One wellness entry to confirm.'};
-function coachTab(){
-  const n=D.days.length,c={Red:0,Yellow:0,Green:0};D.players.forEach(p=>c[FLAG[p.status][0]]++);
-  $('#ctitle').textContent=`Squad status before Seattle: ${c.Red} red, ${c.Yellow} yellow, ${c.Green} green`;
-  $('#csub').textContent='Data to Fri Apr 2, 2027 · next match Sat Apr 3 at Seattle · load flags: '+FMS[FM].name;
-  const ord={Red:0,Yellow:1,Green:2},POSO=p=>POS.indexOf(p.pos);
-  const ps=[...D.players].sort((a,b)=>ord[FLAG[a.status][0]]-ord[FLAG[b.status][0]]||b.score-a.score||POSO(a)-POSO(b));
-  const M=FMS[FM],pc=v=>Math.max(0,Math.min(100,(v-M.lo)/(M.hi-M.lo)*100));
-  const bar=(p,k)=>{const R=roll(D.ts[p.p].day[k],'sum'),r=R.r[n-1];if(r==null)return '<span class="note">–</span>';const col=lvc(R.lv[n-1]);
-    const a=M.ref==null?0:pc(M.ref),b=pc(r),l=Math.min(a,b),w=Math.max(2,Math.abs(b-a));
-    return `<div class="mb" title="7-day ${fmt(R.a7[n-1])} vs 28-day weekly avg ${fmt(R.c28[n-1])}"><b>${M.f(r)}</b><span class="mt"><i style="left:${M.ref==null?0:l}%;width:${M.ref==null?b:w}%;background:${col}"></i>${M.ref==null?'':`<u style="left:${a}%"></u>`}</span></div>`};
-  $('#clg').innerHTML=`<span><i class="b" style="background:#cce3fd"></i>${M.low==null?'':'Under '+M.f(M.low)}</span><span><i class="b" style="background:var(--neutral)"></i>Normal</span><span><i class="b" style="background:var(--warn)"></i>Over ${M.f(M.amb)}</span><span><i class="b" style="background:var(--crit)"></i>Over ${M.f(M.red)}</span><span>${esc(M.desc)}</span>`;if(M.low==null)$('#clg').firstElementChild.remove();
-  $('#ctab tbody').innerHTML=ps.map(p=>{const f=FLAG[p.status],sp=D.x[p.p].pmax;let ds=null;for(let i=n-1;i>=0;i--)if(sp[i]!=null&&sp[i]>90){ds=n-1-i;break}
-    const z=p.zwell;return `<tr data-p="${esc(p.p)}" style="cursor:pointer"><td style="white-space:nowrap"><span class="pname">${esc(p.p)}</span>${/injured/i.test(p.role)?CROSS:''} <span class="note">${esc(p.pos)}</span></td>${['dist','hsr','spr','acc','srpe'].map(k=>`<td>${bar(p,k)}</td>`).join('')}<td class="num"${ds!=null&&ds>=7?' style="color:var(--crit);font-weight:700"':''}>${ds==null?'–':ds}</td><td class="num">${z==null?'–':`<span class="chip" style="background:${zc(z)};color:${zink(z)}">${(z>0?'+':'')+z.toFixed(1)}</span>`}</td><td><span class="fl"><i style="background:${f[1]}"></i>${f[0]}</span> <span class="fr">${esc(SHORT[p.p]||'Train as planned.')}</span></td></tr>`}).join('');
-  for(const tr of document.querySelectorAll('#ctab tbody tr'))tr.onclick=()=>{P.cur=tr.dataset.p;location.hash='player'};
-  $('#cact').innerHTML=[['Selection','P07 and P14 do not start every game: P07 starts 3 of 6, P14 2 of 6. P19 and P15 cover.'],['Training','Keep the Apr 13-14 high-intensity block, reduced to about 60% for San Diego starters.'],['P11','Bench at San Diego only if he passes the Apr 8 retest. Full return Apr 24 at Real Salt Lake.']].map(([a,b])=>`<div><b>${a}</b>${b}</div>`).join('');
-}
-
 function seg(el,list,val,set){el.innerHTML=list.map(([k,n])=>`<button type="button" data-k="${k}" aria-pressed="${k===val}">${esc(n)}</button>`).join('');el.onclick=e=>{const b=e.target.closest('button');if(!b)return;for(const x of el.children)x.setAttribute('aria-pressed',x===b);set(b.dataset.k)}}
 const TABS=['coach','gps','wellness','player','injury','projected','summary'];let tab='gps';
 function render(){if(tab==='coach')coachTab();else if(tab==='gps')gpsTab();else if(tab==='wellness')wellTab();else if(tab==='player')playerTab();else if(tab==='injury')injuryTab();else if(tab==='projected')projTab();}
@@ -611,7 +625,7 @@ function boot(d){
   $('#wscale').innerHTML='<span style="width:auto;height:auto;margin-right:8px">Worse</span>'+ZB.map(b=>`<span style="background:${b[2]}"></span>`).join('')+'<span style="width:auto;height:auto;margin-left:8px">Better</span><span style="width:auto;height:auto;margin-left:18px">z: below -2, -1.5, -1, -0.5, normal, +0.5, +1, +1.5, above +2 · dashed = no data</span>';
   $('#psel').innerHTML=D.players.map(p=>`<option value="${esc(p.p)}">${esc(p.p)} · ${esc(p.pos)} · ${esc(p.status)}</option>`).join('');$('#psel').onchange=e=>{P.cur=e.target.value;playerTab()};
   seg($('#mseg'),MET,met,k=>{met=k;playerTab()});
-  seg($('#xseg'),[['plan','Our plan (rotation)'],['coach',"Coach's ask (same XI every game)"]],xs,k=>{xs=k;projTab()});
+  for(const el of document.querySelectorAll('.rtpsel')){el.value=RTP;el.onchange=()=>{RTP=el.value;try{localStorage.setItem('rtpPlan',RTP)}catch(e){}for(const o of document.querySelectorAll('.rtpsel'))o.value=RTP;render()}}
   seg($('#xmseg'),[['hsr','HSR'],['srpe','sRPE'],['dist','Distance'],['spr','Sprint']],xm,k=>{xm=k;projTab()});
   for(const el of document.querySelectorAll('.info')){const f=e=>{const r=el.getBoundingClientRect();show({clientX:r.right,clientY:r.bottom},esc(el.dataset.info))};el.onpointerenter=f;el.onfocus=f;el.onpointerleave=hide;el.onblur=hide;el.onclick=f}
   for(const el of document.querySelectorAll('.fmsel')){el.value=FM;el.onchange=()=>{FM=el.value;try{localStorage.setItem('flagMethod',FM)}catch(e){}for(const o of document.querySelectorAll('.fmsel'))o.value=FM;render()}}

@@ -294,6 +294,7 @@ def pmean(df, p, k, by=None):
     d = df[df['Player ID'].map(pos) == pos[p]]
     return float(d[k].mean()) if len(d) else float(df[k].mean())
 proj = {'days': [], 'scen': {}}
+RATES = {}
 for dt, dty, mk, trv, note in sched:
     d = pd.Timestamp(dt)
     proj['days'].append({'date': f"{d:%b %d}", 'dow': f"{d:%a}", 'dt': dty, 'm': mk, 'travel': trv, 'note': note, 'alt': mk == 'RSL'})
@@ -307,6 +308,7 @@ for scen, MINS in [('plan', PLAN_MIN), ('coach', COACH_MIN)]:
             dtm = {t: (float(tr[(tr['Player ID'] == p) & (tr['Day type'] == t)][k].mean()) if len(tr[(tr['Player ID'] == p) & (tr['Day type'] == t)]) else float(tr[(tr['Player ID'].map(pos) == pos[p]) & (tr['Day type'] == t)][k].mean())) for t in ['MD-4','MD-3','MD-2','MD-1']}
             dtm['MD+1'] = pmean(rc, p, k)
             topup = pmean(tu, p, k)
+            RATES.setdefault(p, {})[k] = {'pm': round(float(per_min), 3), 'dt': {t: round(v, 1) for t, v in dtm.items()}, 'tu': round(topup, 1)}
             hist = list(roll[p]['d'][k].values.astype(float))
             daily = []
             sd_min = mins[2]
@@ -328,6 +330,8 @@ for scen, MINS in [('plan', PLAN_MIN), ('coach', COACH_MIN)]:
             rec['acwr'][k] = [round(a7[i] / c28[i], 2) if c28[i] else None for i in range(n0, len(full))]
         out[p] = rec
     proj['scen'][scen] = out
+proj['rates'] = RATES
+proj['mins'] = {'plan': PLAN_MIN, 'coach': COACH_MIN}
 
 data = {'days': [f"{d:%b %d}" for d in days], 'dow': [f"{d:%a}" for d in days], 'players': rows, 'ts': ts, 'med': med,
         'outliers': outl, 'dq': dq, 'squad_ref': list(ref.index), 'x': X, 'wz': WZ, 'proj': proj}

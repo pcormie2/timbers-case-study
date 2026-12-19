@@ -288,15 +288,17 @@ for M in (PLAN_MIN, COACH_MIN):
         assert sum(M[p][j] for p in M) == 990, (j, sum(M[p][j] for p in M))
 # per-player day-type means (full training sessions)
 pos = roster.set_index('Player ID').Position
-tr = g[(g.Session == 'Training') & (g['dur'] >= 50) & g['Day type'].isin(['MD-4','MD-3','MD-2','MD-1'])]
-rc = g[g.Session == 'Recovery']
+# typical = each player's own median session; leave out player-requested extra work and P11's post-injury sessions
+gt = g[~g.Notes.fillna('').str.contains('extra', case=False) & ~((g['Player ID'] == 'P11') & (g.Date >= '2027-03-13'))]
+tr = gt[(gt.Session == 'Training') & (gt['dur'] >= 50) & gt['Day type'].isin(['MD-4','MD-3','MD-2','MD-1'])]
+rc = gt[gt.Session.isin(['Recovery']) | ((gt.Session == 'Training') & (gt['Day type'] == 'MD+1'))]
 mt = g[g.Session == 'Match']
 tu = g[g.Session.str.startswith('Post-match top-up')]
 def pmean(df, p, k, by=None):
     d = df[df['Player ID'] == p]
-    if len(d): return float(d[k].mean())
+    if len(d): return float(d[k].median())
     d = df[df['Player ID'].map(pos) == pos[p]]
-    return float(d[k].mean()) if len(d) else float(df[k].mean())
+    return float(d[k].median()) if len(d) else float(df[k].median())
 proj = {'days': [], 'scen': {}}
 RATES = {}
 for dt, dty, mk, trv, note in sched:
@@ -309,7 +311,7 @@ for scen, MINS in [('plan', PLAN_MIN), ('coach', COACH_MIN)]:
         rec = {'min': mins, 'load': {}, 'acwr': {}, 'a7': {}}
         for k in PM:
             per_min = (mt[mt['Player ID'] == p][k].sum() / mt[mt['Player ID'] == p].dur.sum()) if len(mt[mt['Player ID'] == p]) else (mt[mt['Player ID'].map(pos) == pos[p]][k].sum() / mt[mt['Player ID'].map(pos) == pos[p]].dur.sum())
-            dtm = {t: (float(tr[(tr['Player ID'] == p) & (tr['Day type'] == t)][k].mean()) if len(tr[(tr['Player ID'] == p) & (tr['Day type'] == t)]) else float(tr[(tr['Player ID'].map(pos) == pos[p]) & (tr['Day type'] == t)][k].mean())) for t in ['MD-4','MD-3','MD-2','MD-1']}
+            dtm = {t: pmean(tr[tr['Day type'] == t], p, k) for t in ['MD-4','MD-3','MD-2','MD-1']}
             dtm['MD+1'] = pmean(rc, p, k)
             topup = pmean(tu, p, k)
             RATES.setdefault(p, {})[k] = {'pm': round(float(per_min), 3), 'dt': {t: round(v, 1) for t, v in dtm.items()}, 'tu': round(topup, 1)}

@@ -575,8 +575,8 @@ const BLOCKS=[['Block 1 · Apr 3 to 11','3 away in 9 days · recover, no MD-4/MD
 const OPTS=[90,80,75,70,60,45,30,20,15,10,0];
 function scenMins(k){const base=k==='custom'?CUSTOM:D.proj.mins[k==='rotate'?'plan':'coach'];const m={};for(const p in base)m[p]=[...base[p]];if(k!=='custom'){m.P11=[...RTPMIN[RTP]];
   // P11 shares a slot with one player per match, so the 990 total holds under either return plan
-  const PART=k==='same'?['P14','P14','P14','P14','P14','P14']:[null,null,'P19','P14','P22','P19'];
-  m.P11.forEach((v,j)=>{const q=PART[j];if(q)m[q][j]+=RTPMIN.std[j]-v})}
+  if(k==='same')m.P11.forEach((v,j)=>{m.P19[j]=Math.max(0,20-v);m.P10[j]=90-v-m.P19[j]});
+  else{const PART=[null,null,'P19','P14','P22','P19'];m.P11.forEach((v,j)=>{const q=PART[j];if(q)m[q][j]+=RTPMIN.std[j]-v})}}
   return m}
 function projLoads(p,mins,k,reduce){const R=D.proj.rates[p][k],days=D.proj.days,out=[];const MK=['SEA','MIN','SD','VAN','COL','RSL'];
   for(const d of days){if(d.m){const m=mins[MK.indexOf(d.m)];let v=R.pm*m+(p!=='P11'?R.tu*Math.max(0,1-m/60):0);if(p==='P11'&&m===0)v=R.dt['MD-1']*0.8;out.push(v)}
@@ -602,7 +602,7 @@ function summarise(F,minsAll){let r=0,a=0;const pl=new Set();for(const [p,c] of 
 function projTab(){
   const red=k=>k!=='same';const keys=['rotate','same','custom'];const S={};
   for(const k of keys){if(k==='custom'&&!CUSTOM)continue;const m=scenMins(k);S[k]={m,F:projFlags(m,xm,red(k))};S[k].s=summarise(S[k].F,m)}
-  const L={rotate:['Rotate','Our plan: one rest game each, cover at SD and COL'],same:['Same XI','Coach\'s ask: same XI every game, usual late subs'],custom:['Your edits','Change any minutes below']};
+  const L={rotate:['Rotate','Our plan: one rest game each, cover at SD and COL'],same:['Coach\'s request','P07 and P14 start all 6, full Apr 13-14 block for everyone'],custom:['Your edits','Change any minutes below']};
   $('#xcards').innerHTML=keys.map(k=>{const v=S[k];return `<button type="button" class="sc" data-k="${k}" aria-pressed="${xs===k}"><h3>${L[k][0]}</h3><div class="note">${L[k][1]}</div>${v?`<div class="nums"><div>Red days<b>${v.s.r}</b></div><div>Amber days<b>${v.s.a}</b></div><div>Players with red<b>${v.s.pl}</b></div><div>Block 1 min per starter<b>${v.s.b1}</b></div></div>`:'<div class="note">Edit a cell in the grid to create this.</div>'}${k==='custom'&&v?'<div class="note" style="margin:6px 0 0;text-decoration:underline" data-reset="1">Reset edits</div>':''}</button>`}).join('');
   for(const b of document.querySelectorAll('#xcards .sc'))b.onclick=e=>{if(e.target.dataset.reset){CUSTOM=null;xs='rotate';projTab();return}if(b.dataset.k==='custom'&&!CUSTOM)return;xs=b.dataset.k;projTab()};
   const cur=S[xs]||S.rotate,mins=cur.m,F=cur.F,days=D.proj.days,midx=days.map((d,i)=>d.m?i:-1).filter(i=>i>=0);

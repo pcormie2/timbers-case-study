@@ -282,7 +282,9 @@ COACH_MIN = {p: ([90]*6 if p in starters else [0]*6) for p in players}
 for st_, sub_ in [('P07','P15'),('P10','P19'),('P12','P13')]:  # usual late subs
     COACH_MIN[st_] = [70]*6; COACH_MIN[sub_] = [20]*6
 COACH_MIN['P11'] = PLAN_MIN['P11']
-COACH_MIN['P14'] = [90 - m for m in PLAN_MIN['P11']]  # P11 comes on for P14
+# coach's request: P07 and P14 start every game; P11 takes the P10/P19 winger slot as he returns
+COACH_MIN['P19'] = [max(0, 20 - m) for m in PLAN_MIN['P11']]
+COACH_MIN['P10'] = [90 - m - q for m, q in zip(PLAN_MIN['P11'], COACH_MIN['P19'])]
 for M in (PLAN_MIN, COACH_MIN):
     for j in range(6):
         assert sum(M[p][j] for p in M) == 990, (j, sum(M[p][j] for p in M))

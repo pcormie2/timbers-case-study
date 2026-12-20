@@ -134,7 +134,7 @@ details summary{font-weight:600}
 <img id="logo" alt="Club logo" hidden>
 </div>
 <nav class="tabs" aria-label="Dashboard tabs">
-<a href="#coach" data-t="coach">Coach summary</a><a href="#gps" data-t="gps">GPS load</a><a href="#wellness" data-t="wellness">Sleep and wellness</a><a href="#player" data-t="player">Player</a><a href="#injury" data-t="injury">Injury and return</a><a href="#projected" data-t="projected">Projected load</a><a href="#summary" data-t="summary">Risk summary and April plan</a>
+<a href="#coach" data-t="coach">Coach summary</a><a href="#gps" data-t="gps">GPS load</a><a href="#wellness" data-t="wellness">Sleep and wellness</a><a href="#player" data-t="player">Player</a><a href="#injury" data-t="injury">Injury and return</a><a href="#projected" data-t="projected">Projected load</a>
 </nav>
 </div>
 </header>
@@ -143,7 +143,7 @@ details summary{font-weight:600}
 
 <section class="tab" id="t-coach">
 <div class="chead"><div><h2 id="ctitle">Squad status</h2><div class="note" id="csub"></div></div><div style="display:flex;gap:10px;align-items:end;flex-wrap:wrap"><label class="noprint">Report date<select id="cdate"></select></label><label class="noprint">Flag method<select class="fmsel"><option value="rolling">Rolling A:C</option><option value="ewma">EWMA A:C</option><option value="uncoupled">Uncoupled A:C</option><option value="z">Within-player z-score</option><option value="wow">Week-to-week change</option><option value="mono">Monotony (Foster)</option></select></label><button type="button" id="cprint" class="btn">Print or save as PDF</button></div></div>
-<div class="lg"><span id="clg" style="display:contents"></span><span class="info" tabindex="0" data-info="Each load bar shows the selected flag method for that metric (choose it in Flag method). Top speed is the days since the player last went over 90% of his season best. Wellness is his 3-day average z-score against his own previous 21 days. On Apr 2 the flag is the full assessment (see Risk summary). For earlier dates it is rule-based: one trigger is yellow; two triggers, or one at the red level, is red. Triggers: a load bar amber (red level if red), wellness z at or below -1.5 (-2), HRV z at or below -1.5 or resting HR z at or above +1.5 (3-day average), latest NordBord asymmetry 10% or more (15%), or injured.">i</span></div>
+<div class="lg"><span id="clg" style="display:contents"></span><span class="info" tabindex="0" data-info="Each load bar shows the selected flag method for that metric (choose it in Flag method). Top speed is the days since the player last went over 90% of his season best. Wellness is his 3-day average z-score against his own previous 21 days. On Apr 2 the flag is the full assessment of load, wellness, HRV, jump and hamstring tests. For earlier dates it is rule-based: one trigger is yellow; two triggers, or one at the red level, is red. Triggers: a load bar amber (red level if red), wellness z at or below -1.5 (-2), HRV z at or below -1.5 or resting HR z at or above +1.5 (3-day average), latest NordBord asymmetry 10% or more (15%), or injured.">i</span></div>
 <div class="card ctab"><table id="ctab"><thead><tr><th>Player</th><th>Distance</th><th>HSR</th><th>Sprint</th><th>Acc/dec</th><th>sRPE</th><th class="num">Days since 90%+ speed</th><th class="num">Wellness z</th><th>Flag</th></tr></thead><tbody></tbody></table></div>
 </section>
 
@@ -207,8 +207,8 @@ details summary{font-weight:600}
 
 
 <section class="tab" id="t-injury">
-<div class="hd"><h2>P11: right hamstring, projected return</h2><span class="info" tabindex="0" data-info="Grade 2 biceps femoris strain in the Mar 13 match (60th minute), no tendon involvement. Data runs to Apr 2; later steps are projected and each needs the criteria below first, so dates move if he isn't ready.">i</span></div>
-<div class="ctl"><span class="note" id="ibio" style="align-self:center;max-width:620px"></span></div>
+<div class="hd"><h2 id="ititle">Injury and return</h2><span class="info" tabindex="0" data-info="Data runs to Apr 2; later steps are projected and each needs its return criteria met first, so dates move if he isn't ready.">i</span></div>
+<div class="ctl"><label>Injured player<select id="iplayer"></select></label><div style="align-self:center;max-width:720px"><div id="iimg" style="font-weight:600"></div><div class="note" id="ibio"></div></div></div>
 <div class="figs2" id="ifigs"></div>
 <div class="card" style="margin-top:16px">
 <h3>Return timeline</h3>
@@ -220,7 +220,7 @@ details summary{font-weight:600}
 <table id="crit" class="stack"><thead><tr><th>Criterion</th><th>Target</th><th class="num">Latest</th><th style="width:28%">Progress</th><th>Status</th></tr></thead><tbody></tbody></table>
 </div>
 <div class="grid2" style="margin-top:16px">
-<div class="card"><h3>Top speed in each session (% of season best)</h3><svg id="ispd" height="190"></svg><p class="note" style="margin-top:6px">Dashed line at 95%, the target before he is on a bench.</p></div>
+<div class="card"><h3>Top speed in each session (% of season best)</h3><svg id="ispd" height="190"></svg><p class="note" style="margin-top:6px">Dashed line at 90%, the return criterion.</p></div>
 <div class="card"><h3>High-speed running per session (m)</h3><svg id="ihsr" height="190"></svg><p class="note" style="margin-top:6px">Dashed line is his last pre-injury MD-3 session (Mar 10).</p></div>
 </div>
 <div class="grid2" style="margin-top:16px">
@@ -248,32 +248,7 @@ details summary{font-weight:600}
 <details class="card" style="margin-top:14px"><summary>Day-by-day flags for this scenario</summary><p class="note" style="margin:6px 0">Numbers on match days are minutes; S = starts the game.</p><div class="scroll"><svg id="xheat" aria-label="Projected flags by player and day" style="min-width:760px"></svg></div></details>
 </section>
 
-<section class="tab" id="t-summary">
-<div class="hd"><h2>Who needs managing, and why</h2><span class="info" tabindex="0" data-info="Each dot is one domain, worst in the last 3 days: red past the red threshold, amber past the amber one (see Method). Click a row to open the player.">i</span></div>
-<div class="card scroll"><table id="board" class="stack"><thead><tr><th>Player</th><th>Status</th><th>Load</th><th>Wellness</th><th>HRV / RHR</th><th>Jump (CMJ)</th><th>Hamstring</th><th>Why</th></tr></thead><tbody></tbody></table></div>
 
-<div class="hd" style="margin-top:36px"><h2>April plan for the players who need it</h2><span class="info" tabindex="0" data-info="Six matches in 22 days. Minutes are ceilings, not targets. Each step for P11 needs his return criteria first.">i</span></div>
-<div class="card scroll"><table class="plan stack"><thead><tr><th>Match</th><th>Full days since last match</th><th>Training emphasis</th><th>P07</th><th>P14</th><th>P11</th></tr></thead><tbody id="ptab"></tbody></table></div>
-<div class="m" style="margin-top:16px">
-<div class="card"><h3>P11 return criteria</h3><p>To be on the bench: NordBord right side at least 90% of pre-injury (about 360 N) and asymmetry under 10%, pain-free 95%+ max speed in training, CMJ within 5% of baseline (42.9 cm). To start: two weeks of full MD-4 and MD-3 sessions, asymmetry under 8%, and a 60-minute match-load session without symptoms.</p></div>
-<div class="card"><h3>Head coach: P07 and P14 every game</h3><p>Advise against. Both are flagged now, and six starts in 22 days on top of that is how we lose them for May. Offer instead: P07 starts 3 of 6 and P14 2 of 6 (both start Vancouver and Real Salt Lake) and come off the bench elsewhere, with P19 covering wing and P15 covering midfield. If P14's hamstring tests recover faster, add starts. Revisit after San Diego with fresh data.</p></div>
-<div class="card"><h3>Head coach: high-intensity block Apr 13 and 14</h3><p>Agree in principle: those days are MD-4 and MD-3 for Vancouver, so it fits the club model. But for anyone who played at San Diego on Sunday, Tuesday is only 48 hours after the match plus a flight. Give them a reduced block (speed exposure, about 60% of normal volume); the full block goes to non-starters.</p></div>
-</div>
-
-<div class="hd" style="margin-top:36px"><h2>Session outliers</h2><span class="info" tabindex="0" data-info="A session is an outlier when a player is above the Tukey fence (Q3 + 1.5 × IQR) of everyone who did the same session that day, so a speed day is only compared with the same speed day.">i</span></div>
-<div class="card scroll"><table id="otab" class="stack"><thead><tr><th>Date</th><th>Player</th><th>Session</th><th>Metric</th><th class="num">Value</th><th class="num">Session median</th><th class="num">Fence</th><th>Note in the data</th></tr></thead><tbody></tbody></table></div>
-
-<h2 style="margin-top:36px">Data I checked before trusting it</h2>
-<div class="card scroll"><table id="dtab" class="stack"><thead><tr><th>Player</th><th>Source</th><th>What I found</th><th>What I did</th></tr></thead><tbody></tbody></table></div>
-
-<h2 style="margin-top:36px">Method</h2>
-<div class="m">
-<div class="card"><h3>Rolling sums</h3><p>Sessions are summed by day (rest days count as zero). The 7-day rolling sum is the acute load; the 28-day weekly average is the chronic load. Their ratio (A:C) is amber above 1.3 and red above 1.5.</p></div>
-<div class="card"><h3>Z-scores</h3><p>Within-player: each day's value against that player's previous 21 days (at least 5). Wellness and HRV flag at -1.0 amber and -1.5 red on the 3-day mean, resting HR the other way. Squad: each 7-day GPS sum against outfield teammates, amber at 1.5, red at 2.</p></div>
-<div class="card"><h3>Outliers and tests</h3><p>Session outliers use the Tukey fence within the same session. CMJ: last test vs the mean of earlier tests, amber at -5%, red at -8%. NordBord: asymmetry amber at 10%, red at 15%, or a fall in either side of 8% or 12%.</p></div>
-<div class="card"><h3>Status</h3><p>Manage: two or more red domains, or a score of 4+ (amber 1, red 2). Monitor: one red or a score of 2 to 3. P20 is set to Monitor by hand because his ratio is inflated by a very short history.</p></div>
-</div>
-</section>
 
 </div></main>
 
@@ -496,39 +471,30 @@ function summaryTab(){
 
 
 // Injury tab
-const STEPS_ALL={std:[
+const STEPS_ALL={fast:[
 ['Injury, indoor rehab','Mar 13','Mar 22',0,'Grade 2 strain. Indoor rehab and strength work.'],
 ['Individual running','Mar 23','Mar 29',0,'Running reintegration, top speed 76% to 89%.'],
 ['Partial team training','Mar 30','Mar 31',0,'Non-contact; MD-3 speed block to 93% max.'],
 ['Full MD-2 and MD-1','Apr 1','Apr 2',0,'Full low-load sessions with the group.'],
-['Full training, speed top-ups','Apr 3','Apr 10',1,'Train fully; individual high-speed exposures toward 95%. Retest NordBord and CMJ Apr 8.'],
-['Bench, up to 20 min','Apr 11','Apr 11',1,'San Diego, only if bench criteria are met.'],
-['Full MD-4 and MD-3 block','Apr 13','Apr 14',1,'First full high-intensity days with the team.'],
-['Up to 45 min','Apr 17','Apr 17',1,'Vancouver, off the bench.'],
-['Up to 60 min','Apr 21','Apr 21',1,'Colorado, start or bench.'],
-['Start, up to 75 min','Apr 24','Apr 24',1,'Real Salt Lake, if start criteria are met. Full return.']],
-fast:[
-['Injury, indoor rehab','Mar 13','Mar 22',0,'Grade 2 strain. Indoor rehab and strength work.'],
-['Individual running','Mar 23','Mar 29',0,'Running reintegration, top speed 76% to 89%.'],
-['Partial team training','Mar 30','Mar 31',0,'Non-contact; MD-3 speed block to 93% max.'],
-['Full MD-2 and MD-1','Apr 1','Apr 2',0,'Full low-load sessions with the group.'],
-['Full training, daily speed','Apr 3','Apr 7',1,'Train fully plus a 95%+ speed exposure most days; extra eccentric work on recovery days.'],
-['Gate 1 retest','Apr 8','Apr 8',1,'NordBord right ≥ 360 N, asymmetry < 10%, CMJ ≥ 95% of baseline, ≥ 95% top speed reached.'],
-['Bench, up to 45 min','Apr 11','Apr 11',1,'San Diego, second half if Gate 1 passed.'],
-['Full MD-4 and MD-3, Gate 2','Apr 13','Apr 14',1,'Full high-intensity days. Gate 2: HSR ≥ 769 m (his pre-injury MD-3), asymmetry < 8%, NordBord right ≥ 380 N.'],
-['Available for 90 min','Apr 17','Apr 17',1,'Vancouver, end of Block 2 (day 35). Start if Gate 2 passed.'],
+['Full training, daily speed','Apr 3','Apr 7',1,'Train fully plus a 90%+ speed exposure most days; extra eccentric work on recovery days.'],
+['Criteria check 1 (C1)','Apr 8','Apr 8',1,'NordBord right ≥ 360 N, asymmetry < 10%, CMJ ≥ 95% of baseline, ≥ 90% top speed reached.'],
+['Bench, up to 45 min','Apr 11','Apr 11',1,'San Diego, second half if C1 criteria are met.'],
+['Full MD-4 and MD-3, C2','Apr 13','Apr 14',1,'Full high-intensity days. C2 criteria: HSR ≥ 769 m (his pre-injury MD-3), asymmetry < 8%, NordBord right ≥ 380 N.'],
+['Available for 90 min','Apr 17','Apr 17',1,'Vancouver, end of Block 2 (day 35). Start if C2 criteria are met.'],
 ['Bench, up to 30 min','Apr 21','Apr 21',1,'Colorado: altitude and 3 days after a 90, so keep it short.'],
 ['Start, 90 min','Apr 24','Apr 24',1,'Real Salt Lake.']]};
 const MATCHES=[['Apr 3','Seattle'],['Apr 7','Minnesota'],['Apr 11','San Diego'],['Apr 17','Vancouver'],['Apr 21','Colorado'],['Apr 24','Real Salt Lake']];
 const dn=s=>{const [m,d]=s.split(' ');return (m==='Mar'?0:31)+ +d};const G0=dn('Mar 13'),G1=dn('Apr 25'),gx=s=>(dn(s)-G0)/(G1-G0)*100;
+const INJ_SEL=()=>{const sel=$('#iplayer');if(!sel.options.length){const L=D.players.filter(p=>/injured/i.test(p.role)||p.status==='Return to play');sel.innerHTML=L.map(p=>`<option value="${esc(p.p)}">${esc(p.p)} · ${esc(p.pos)}</option>`).join('');sel.onchange=injuryTab}return sel.value};
 function injuryTab(){
-  const STEPS=STEPS_ALL[RTP],F=RTP==='fast';
-  $('#ibio').textContent=F?'Day 35 at Vancouver. Typical grade 2 biceps femoris return is 22 ± 11 days (Ekstrand 2012); BAMIC 2b about 22 days, 2c about 37. Re-injury risk is highest in the biceps femoris, so both gates must pass.':'Day 42 at Real Salt Lake: a conservative margin over the typical grade 2 return of 22 ± 11 days (Ekstrand 2012).';
-  const p=D.players.find(x=>x.p==='P11'),t=D.ts.P11,ses=D.x.P11.sessions;
+  const id=INJ_SEL(),STEPS=STEPS_ALL.fast,F=true;
+  $('#iimg').textContent='Imaging: moderate (grade 2) strain of the biceps femoris, no tendon involvement.';$('#ititle').textContent=id+': right hamstring, projected return';
+  $('#ibio').textContent=F?'Day 35 at Vancouver. Typical grade 2 biceps femoris return is 22 ± 11 days (Ekstrand 2012); BAMIC 2b about 22 days, 2c about 37. Re-injury risk is highest in the biceps femoris, so both criteria checks must be met.':'Day 42 at Real Salt Lake: a conservative margin over the typical grade 2 return of 22 ± 11 days (Ekstrand 2012).';
+  const p=D.players.find(x=>x.p===id),t=D.ts[id],ses=D.x[id].sessions;
   const nbr=t.nbr,nbl=t.nbl,pre=nbr.filter(r=>r[0]!=='Mar 31'),preR=pre.reduce((a,b)=>a+b[1],0)/pre.length,tgtR=Math.round(preR*0.9);
   const cmjB=t.cmj.filter(r=>r[0]!=='Mar 31'),cmjBase=cmjB.reduce((a,b)=>a+b[1],0)/cmjB.length;
   const lastN=nbr[nbr.length-1][1],lastA=t.asym[t.asym.length-1][1],lastC=t.cmj[t.cmj.length-1][1];
-  const post=ses.filter(s=>s.kind==='rtp'),topSpd=Math.max(...post.map(s=>s.pmax))*100,sore=D.wz.P11.sore_loc.filter(Boolean).slice(-1)[0]||'none';
+  const post=ses.filter(s=>s.kind==='rtp'),topSpd=Math.max(...post.map(s=>s.pmax))*100,sore=D.wz[id].sore_loc.filter(Boolean).slice(-1)[0]||'none';
     const rows=STEPS.map(([n,a,b,pj,d])=>`<div class="gr"><div><b>${n}</b><div class="note">${a===b?a:a+' to '+b}</div></div><div class="gt" title="${esc(d)}">${MATCHES.map(([m,o])=>`<span class="gd" style="left:${gx(m)+1.1}%" title="${o}"></span>`).join('')}<span class="gb${pj?' p':''}" style="left:${gx(a)}%;width:${Math.max(1.6,gx(b)-gx(a)+2.3)}%"></span><span class="gm" style="left:${gx('Apr 2')+2.3}%"></span></div></div>`).join('');
   const ax=`<div class="gr"><div></div><div style="position:relative;height:18px" class="note">${['Mar 13','Mar 20','Mar 27','Apr 3','Apr 10','Apr 17','Apr 24'].map(d=>`<span style="position:absolute;left:${gx(d)}%;white-space:nowrap;transform:translateX(${d==='Apr 24'?'-60%':'-10%'})">${d}</span>`).join('')}</div></div>`;
   $('#gantt').innerHTML=rows+ax;
@@ -536,7 +502,7 @@ function injuryTab(){
    ['NordBord right side',`≥ ${tgtR} N (90% of pre-injury)`,lastN+' N',Math.min(1,lastN/tgtR),lastN>=tgtR],
    ['Hamstring asymmetry','< 10% (< 8% to start)',lastA+'%',Math.min(1,10/lastA),lastA<10],
    ['CMJ height',`≥ ${(cmjBase*0.95).toFixed(1)} cm (95% of baseline)`,lastC+' cm',Math.min(1,lastC/(cmjBase*0.95)),lastC>=cmjBase*0.95],
-   ['Top speed in training','≥ 95% of season best',topSpd.toFixed(0)+'%',Math.min(1,topSpd/95),topSpd>=95],
+   ['Top speed in training','≥ 90% of season best',topSpd.toFixed(0)+'%',Math.min(1,topSpd/90),topSpd>=90],
    ['Symptoms','No hamstring soreness reported',sore,sore==='none'?1:0.6,sore==='none']];
   $('#ifigs').innerHTML=[['Days since injury','20'],['Stage now','Full training'],['Projected bench return','Apr 11'],[F?'Available 90 min':'Projected full return',F?'Apr 17':'Apr 24'],['Criteria met',C.filter(c=>c[4]).length+' of '+C.length]].map(([a,b])=>`<div>${a}<b>${b}</b></div>`).join('');
   $('#crit tbody').innerHTML=C.map(([n,tg,l,pr,ok])=>`<tr><td><b>${n}</b></td><td class="note">${tg}</td><td class="num"><b>${esc(l)}</b></td><td><div class="bar"><i style="width:${(pr*100).toFixed(0)}%;background:${ok?'var(--good)':pr>0.9?'var(--warn)':'var(--crit)'}"></i></div></td><td>${ok?'<span class="flag" style="background:light-dark(#dcf5df,#1d3a22)">Met</span>':'<span class="flag f-red"><i></i>Not yet</span>'}</td></tr>`).join('');
@@ -546,7 +512,7 @@ function injuryTab(){
     s+=`<text x="${m.l}" y="${H-4}">${data[0][0].split(' ')[0]} → ${data[n-1][0].split(' ')[0]}</text><line x1="${m.l}" x2="${W-m.r}" y1="${Y(ref)}" y2="${Y(ref)}" stroke="var(--ink)" stroke-dasharray="5 4"/>`;
     svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=s;for(const c of svg.querySelectorAll('[data-t]')){c.onpointermove=e=>show(e,esc(c.dataset.t));c.onpointerleave=hide}};
   const tr=ses.filter(s=>s.date>='Mar 09'||s.kind!=='train').filter(s=>!(s.date==='Mar 07'));
-  bars('#ispd',tr.map(s=>[s.date+' '+s.ses,s.pmax*100,s.kind]),95,v=>Math.round(v)+'%',50);
+  bars('#ispd',tr.map(s=>[s.date+' '+s.ses,s.pmax*100,s.kind]),90,v=>Math.round(v)+'%',50);
   bars('#ihsr',tr.map(s=>[s.date+' '+s.ses,s.hsr,s.kind]),ses.find(s=>s.date==='Mar 10').hsr,v=>Math.round(v));
   bars('#ispr',tr.map(s=>[s.date+' '+s.ses,s.spr,s.kind]),ses.find(s=>s.date==='Mar 10').spr,v=>Math.round(v));
   $('#inorm tbody').innerHTML=[['MD-4','83%',353,57],['MD-3','93%',769,227],['MD-2','84%',202,59],['MD-1','87%',110,59],['MD+1','55%',30,2],['Match, 90 min','96%',901,300]].map(r=>`<tr><td><b>${r[0]}</b></td><td class="num">${r[1]}</td><td class="num">${r[2]}</td><td class="num">${r[3]}</td></tr>`).join('');
@@ -673,7 +639,7 @@ function coachTab(){
 }
 
 function seg(el,list,val,set){el.innerHTML=list.map(([k,n])=>`<button type="button" data-k="${k}" aria-pressed="${k===val}">${esc(n)}</button>`).join('');el.onclick=e=>{const b=e.target.closest('button');if(!b)return;for(const x of el.children)x.setAttribute('aria-pressed',x===b);set(b.dataset.k)}}
-const TABS=['coach','gps','wellness','player','injury','projected','summary'];let tab='gps';
+const TABS=['coach','gps','wellness','player','injury','projected'];let tab='gps';
 function render(){if(tab==='coach')coachTab();else if(tab==='gps')gpsTab();else if(tab==='wellness')wellTab();else if(tab==='player')playerTab();else if(tab==='injury')injuryTab();else if(tab==='projected')projTab();}
 function route(){const h=location.hash.slice(1);tab=TABS.includes(h)?h:'coach';for(const t of TABS)$('#t-'+t).classList.toggle('on',t===tab);for(const a of document.querySelectorAll('.tabs a'))a.toggleAttribute('aria-current',a.dataset.t===tab)||a.removeAttribute('aria-current');for(const a of document.querySelectorAll('.tabs a'))if(a.dataset.t===tab)a.setAttribute('aria-current','page');render();if(h)scrollTo(0,0)}
 function boot(d){
@@ -688,7 +654,7 @@ function boot(d){
   for(const el of document.querySelectorAll('.info')){const f=e=>{const r=el.getBoundingClientRect();show({clientX:r.right,clientY:r.bottom},esc(el.dataset.info))};el.onpointerenter=f;el.onfocus=f;el.onpointerleave=hide;el.onblur=hide;el.onclick=f}
   for(const el of document.querySelectorAll('.fmsel')){el.value=FM;el.onchange=()=>{FM=el.value;try{localStorage.setItem('flagMethod',FM)}catch(e){}for(const o of document.querySelectorAll('.fmsel'))o.value=FM;render()}}
   $('#cprint').onclick=()=>{try{window.print()}catch(e){}};
-  summaryTab();addEventListener('hashchange',route);route();
+  addEventListener('hashchange',route);route();
   let raf=0,lw=innerWidth;const ro=new ResizeObserver(()=>{if(innerWidth===lw)return;lw=innerWidth;cancelAnimationFrame(raf);raf=requestAnimationFrame(render)});ro.observe(document.body);
 }
 const logo=$('#logo');logo.onload=()=>logo.hidden=false;logo.onerror=()=>logo.remove();logo.src='logo.svg';

@@ -93,7 +93,7 @@ svg text{font:12px Inter,sans-serif;fill:var(--mute)}
 .mcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin-top:16px}.mcards .card p{font-size:14px;margin:6px 0 0}
 .chead{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:8px}.chead h2{margin:0}
 .btn{font:600 14px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--field);color:#fff;cursor:pointer}
-.ctab{padding:6px 12px;overflow-x:auto}#ctab td{padding:5px 8px}#ctab th{padding:6px 8px;font-size:13px}
+.ctab{padding:6px 12px;overflow-x:auto}.wlov{display:inline-flex;align-items:center;gap:5px;cursor:pointer}.wlov input{margin:0}#ctab td{padding:5px 8px}#ctab th{padding:6px 8px;font-size:13px}
 .mb{display:flex;align-items:center;gap:6px;min-width:96px}.mb b{font:600 12.5px Inter,sans-serif;font-variant-numeric:tabular-nums;width:38px;text-align:right}
 .mt{position:relative;flex:1;height:10px;background:light-dark(#eef1ef,#24302a);border-radius:5px;min-width:54px}.mt i{position:absolute;left:0;top:0;bottom:0;border-radius:5px}.mt u{position:absolute;left:50%;top:-3px;bottom:-3px;width:1.5px;background:var(--ink);opacity:.6}
 .fl{display:inline-flex;align-items:center;gap:7px;font-weight:700;font-size:13px;white-space:nowrap}.fl i{width:14px;height:14px;border-radius:50%}
@@ -184,10 +184,10 @@ details summary{font-weight:600}
 <p class="sub" id="psub"></p>
 <div class="grid2">
 <div class="card" id="loadcard">
-<h3>Daily load and rolling sums</h3>
+<h3>Daily load, rolling sums and wellness</h3>
 <div class="stat" id="pstat"></div>
 <svg id="loadsvg" height="260" aria-label="Daily load with 7-day rolling sum"></svg>
-<div class="lg"><span><i class="b" style="background:var(--train)"></i>Training</span><span><i class="b" style="background:var(--match)"></i>Match</span><span><i class="b" style="background:var(--comp)"></i>Compensatory</span><span><i class="b" style="background:var(--rtp)"></i>Return to play</span><span><i style="background:var(--ink)"></i>7-day rolling sum</span><span><i style="background:var(--s2)"></i>28-day weekly average (from Mar 19)</span><span><i style="background:var(--mute);height:2px"></i>Squad median 7-day</span></div>
+<div class="lg"><span><i class="b" style="background:var(--train)"></i>Training</span><span><i class="b" style="background:var(--match)"></i>Match</span><span><i class="b" style="background:var(--comp)"></i>Compensatory</span><span><i class="b" style="background:var(--rtp)"></i>Return to play</span><span><i style="background:var(--ink)"></i>7-day rolling sum</span><span><i style="background:var(--s2)"></i>28-day weekly average (from Mar 19)</span><span><i style="background:var(--mute);height:2px"></i>Squad median 7-day</span><label class="wlov"><input type="checkbox" id="wov" checked> <i style="background:var(--s7)"></i>Wellness total (right axis, 5-25)</label></div>
 </div>
 <div class="card">
 <h3>Readiness z-scores vs his own last 21 days</h3>
@@ -411,7 +411,8 @@ function nice(mx,n=4){const raw=mx/n||1,p=10**Math.floor(Math.log10(raw));const 
 function axes(W,H,m,x0,x1,y0,y1,ticks,yf,xl){const X=v=>m.l+(v-x0)/(x1-x0)*(W-m.l-m.r),Y=v=>H-m.b-(v-y0)/(y1-y0)*(H-m.t-m.b);let h='';for(const t of ticks)h+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--line)"/><text x="${m.l-6}" y="${Y(t)+4}" text-anchor="end">${yf(t)}</text>`;if(xl)for(const [i,l] of xl)h+=`<text x="${X(i)}" y="${H-m.b+16}" text-anchor="middle">${l}</text>`;return{X,Y,h}}
 function xlabels(){const n=D.days.length,xl=[];for(let i=0;i<n-3;i+=7)xl.push([i,D.days[i]]);xl.push([n-1,D.days[n-1]]);return xl}
 function drawLoad(){
-  const svg=$('#loadsvg'),W=svg.clientWidth||600,H=260,m={l:44,r:10,t:10,b:26},t=D.ts[P.cur],n=D.days.length,kind=D.x[P.cur].kind;
+  const WO=$('#wov').checked,wz=D.wz[P.cur]||{},wt=wz.wtot||[];if(!$('#wov').onchange)$('#wov').onchange=drawLoad;
+  const svg=$('#loadsvg'),W=svg.clientWidth||600,H=260,m={l:44,r:WO?34:10,t:10,b:26},t=D.ts[P.cur],n=D.days.length,kind=D.x[P.cur].kind;
   const a7=t.a7[met],d=t.day[met],md=D.med[met],R=roll(d,'sum'),c=R.c28.map((v,i)=>i<13?null:v);
   const ticks=nice(Math.max(...a7,...c.filter(v=>v!=null),...md,...d,1));
   const {X,Y,h}=axes(W,H,m,-0.5,n-0.5,0,ticks[ticks.length-1],ticks,kfmt,xlabels());
@@ -421,11 +422,14 @@ function drawLoad(){
   const ln=(arr,col,w,dash)=>{let p='',on=false;arr.forEach((v,i)=>{if(v==null){on=false;return}p+=(on?'L':'M')+X(i)+' '+Y(v);on=true});return `<path d="${p}" fill="none" stroke="${col}" stroke-width="${w}" ${dash?'stroke-dasharray="5 4"':''} stroke-linejoin="round"/>`};
   s+=ln(md,'var(--mute)',1.5,true)+ln(c,'var(--s2)',2)+ln(a7,'var(--ink)',2.5);
   R.lv.forEach((l,i)=>{if(l>0)s+=`<circle cx="${X(i)}" cy="${Y(a7[i])}" r="5" fill="${LVC[l]}" stroke="var(--card)" stroke-width="2"/>`});
+  if(WO){const YW=v=>H-m.b-(v-5)/20*(H-m.t-m.b);for(const v of [5,10,15,20,25])s+=`<text x="${W-m.r+6}" y="${YW(v)+4}" fill="var(--s7)">${v}</text>`;
+    let p='',on=false;wt.forEach((v,i)=>{if(v==null){on=false;return}p+=(on?'L':'M')+X(i)+' '+YW(v);on=true});
+    s+=`<path d="${p}" fill="none" stroke="var(--s7)" stroke-width="2" stroke-dasharray="1 0" stroke-linejoin="round"/>`+wt.map((v,i)=>v==null?'':`<circle cx="${X(i)}" cy="${YW(v)}" r="2.5" fill="var(--s7)"/>`).join('')}
   s+=`<line id="lx" y1="${m.t}" y2="${H-m.b}" stroke="var(--axis)" opacity="0"/><rect x="${m.l}" y="0" width="${W-m.l-m.r}" height="${H}" fill="transparent" id="lhit"/>`;
   svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=s;
   const u=MET.find(x=>x[0]===met)[2];
   $('#lhit').onpointermove=e=>{const r=svg.getBoundingClientRect();const i=Math.max(0,Math.min(n-1,Math.round((e.clientX-r.left-m.l)/(W-m.l-m.r)*n-0.5)));const lx=$('#lx');lx.setAttribute('x1',X(i));lx.setAttribute('x2',X(i));lx.setAttribute('opacity',1);
-    show(e,`<b>${D.dow[i]} ${D.days[i]}</b><br>${kind[i]?KN[kind[i]]:'No session'}: ${fmt(d[i])} ${u}<br>7-day sum: ${fmt(a7[i])}<br>28-day weekly avg: ${fmt(c[i])}${R.r[i]!=null?'<br>'+FMS[FM].name+': '+FMS[FM].f(R.r[i]):''}<br>Squad median 7-day: ${fmt(md[i])}`)};
+    show(e,`<b>${D.dow[i]} ${D.days[i]}</b><br>${kind[i]?KN[kind[i]]:'No session'}: ${fmt(d[i])} ${u}<br>7-day sum: ${fmt(a7[i])}<br>28-day weekly avg: ${fmt(c[i])}${R.r[i]!=null?'<br>'+FMS[FM].name+': '+FMS[FM].f(R.r[i]):''}<br>Squad median 7-day: ${fmt(md[i])}${WO&&wt[i]!=null?`<hr style="border:0;border-top:1px solid var(--line);margin:5px 0"><b>Wellness ${wt[i]}/25</b>${wz.wtot_z&&wz.wtot_z[i]!=null?' (z '+(wz.wtot_z[i]>0?'+':'')+wz.wtot_z[i].toFixed(1)+')':''}<br>`+[['wsleep','Sleep'],['wfat','Fatigue'],['wsore','Soreness'],['wstress','Stress'],['wmood','Mood']].map(([k,l])=>`${l} ${wz[k]&&wz[k][i]!=null?wz[k][i]:'–'}/5`).join(' · ')+(wz.sore_loc&&wz.sore_loc[i]?'<br>Soreness: '+esc(wz.sore_loc[i]):'')+(wz.osleep&&wz.osleep[i]!=null?'<br>Oura sleep '+wz.osleep[i].toFixed(1)+' h':''):''}`)};
   $('#lhit').onpointerleave=()=>{hide();$('#lx').setAttribute('opacity',0)};
 }
 function drawZ(){

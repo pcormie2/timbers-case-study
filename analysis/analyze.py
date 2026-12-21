@@ -277,7 +277,7 @@ PLAN_MIN = {  # each match sums to 990 (11 x 90); subs replace starters' minutes
  'P07':[30,60,0,90,30,60],'P08':[90,90,30,90,90,30],'P09':[90,90,90,90,0,90],'P15':[60,30,90,0,90,0],'P20':[0]*6,
  'P10':[90,90,60,90,60,90],'P11':[0,0,20,45,60,75],'P14':[0,0,30,45,30,75],'P19':[90,90,70,0,60,15],
  'P12':[90,60,90,90,30,90],'P13':[0,30,60,0,60,15],'P22':[0,0,0,0,30,0]}
-starters = [p for p in players if roster.set_index('Player ID').loc[p,'Squad role'] == 'Starter']
+starters = [p for p in players if roster.set_index('Player ID').loc[p,'Squad role'] .startswith('Starter') and 'injured' not in roster.set_index('Player ID').loc[p,'Squad role']]
 COACH_MIN = {p: ([90]*6 if p in starters else [0]*6) for p in players}
 for st_, sub_ in [('P07','P15'),('P10','P19'),('P12','P13')]:  # usual late subs
     COACH_MIN[st_] = [70]*6; COACH_MIN[sub_] = [20]*6

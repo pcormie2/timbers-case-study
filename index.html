@@ -225,9 +225,9 @@ details summary{font-weight:600}
 </div>
 <div class="grid2" style="margin-top:16px">
 <div class="card"><h3>Sprint distance per session (m, over 25.2 km/h)</h3><svg id="ispr" height="190"></svg><p class="note" style="margin-top:6px">Dashed line is his last pre-injury MD-3 session (Mar 10).</p></div>
-<div class="card"><h3>His pre-injury norms <span class="info" tabindex="0" data-info="One session per day type from his pre-injury week, Mar 6 to 13. Targets in the daily plan below are set from these.">i</span></h3><table id="inorm"><thead><tr><th>Day</th><th class="num">Speed</th><th class="num">HSR (m)</th><th class="num">Sprint (m)</th></tr></thead><tbody></tbody></table></div>
+<div class="card"><h3>His pre-injury norms <span class="info" tabindex="0" data-info="One session per training day type from his pre-injury week, Mar 6 to 13. Match is his rate per 90 minutes from the Mar 6 (65 min) and Mar 13 (60 min) games. Targets in the daily plan below are set from these.">i</span></h3><table id="inorm"><thead><tr><th>Day</th><th class="num">Speed</th><th class="num">HSR (m)</th><th class="num">Sprint (m)</th></tr></thead><tbody></tbody></table></div>
 </div>
-<div class="card scroll" style="margin-top:16px"><h3 style="margin-bottom:8px">Daily targets, Apr 3 to 24</h3><table id="iplan"><thead><tr><th>Apr</th><th>MD</th><th>Session</th><th class="num">Speed</th><th class="num">HSR (m)</th><th class="num">Sprint (m)</th><th>Check</th></tr></thead><tbody></tbody></table><p class="note" style="margin-top:6px">Match days in bold, check days shaded. Match targets use his match rate of about 10 m HSR and 3.3 m sprint per minute.</p></div>
+<div class="card scroll" style="margin-top:16px"><h3 style="margin-bottom:8px">Daily targets, Apr 3 to 24</h3><table id="iplan"><thead><tr><th>Apr</th><th>MD</th><th>Session</th><th class="num">Speed</th><th class="num">HSR (m)</th><th class="num">Sprint (m)</th><th>Check</th></tr></thead><tbody></tbody></table><p class="note" style="margin-top:6px">Match days in bold, check days shaded. Match targets use his match rate of about 10 m HSR and 3.2 m sprint per minute.</p></div>
 <div class="grid2" style="margin-top:16px">
 <div class="card"><h3>NordBord peak force, right vs left (N)</h3><svg id="inb" height="190"></svg><div class="lg"><span><i style="background:var(--rtp)"></i>Right (injured)</span><span><i style="background:var(--s1)"></i>Left</span><span><i style="background:var(--mute);height:2px"></i>Target: 90% of pre-injury right</span></div></div>
 <div class="card"><h3>Players at risk of joining this list</h3><div id="watch"></div></div>
@@ -515,9 +515,9 @@ function injuryTab(){
   bars('#ispd',tr.map(s=>[s.date+' '+s.ses,s.pmax*100,s.kind]),90,v=>Math.round(v)+'%',50);
   bars('#ihsr',tr.map(s=>[s.date+' '+s.ses,s.hsr,s.kind]),ses.find(s=>s.date==='Mar 10').hsr,v=>Math.round(v));
   bars('#ispr',tr.map(s=>[s.date+' '+s.ses,s.spr,s.kind]),ses.find(s=>s.date==='Mar 10').spr,v=>Math.round(v));
-  $('#inorm tbody').innerHTML=[['MD-4','83%',353,57],['MD-3','93%',769,227],['MD-2','84%',202,59],['MD-1','87%',110,59],['MD+1','55%',30,2],['Match, 90 min','96%',901,300]].map(r=>`<tr><td><b>${r[0]}</b></td><td class="num">${r[1]}</td><td class="num">${r[2]}</td><td class="num">${r[3]}</td></tr>`).join('');
+  $('#inorm tbody').innerHTML=[['MD-4','83%',353,57],['MD-3','93%',769,227],['MD-2','84%',202,59],['MD-1','87%',110,59],['MD+1','55%',30,2],['Match, per 90 min','96%',906,286]].map(r=>`<tr><td><b>${r[0]}</b></td><td class="num">${r[1]}</td><td class="num">${r[2]}</td><td class="num">${r[3]}</td></tr>`).join('');
   const T={rec:['< 60%',30,'–'],md2:['85%',200,60],md1:['85%',110,60]};
-  const mat=(n,min)=>[n,'95%',Math.round(min*10/10)*10,Math.round(min*3.33/5)*5];
+  const mat=(n,min)=>[n,'95%',Math.round(min*10/10)*10,Math.round(min*3.18/5)*5];
   const base=[['Sat 3','MD','Individual speed + HSR (team at SEA)','95%',400,130],['Sun 4','MD+1','Recovery',...T.rec],['Mon 5','MD-2','Full MD-2 + lift',...T.md2],['Tue 6','MD-1','MD-1 training',...T.md1],['Wed 7','MD','Conditioning top-up (team at MIN) + lift','≥ 95%',500,165],['Thu 8','MD+1','Retest NordBord + CMJ, light',...T.rec,'C1'],['Fri 9','MD-2','Full MD-2',...T.md2],['Sat 10','MD-1','MD-1, travel',...T.md1]];
   const rest=[['Sun 11','MD',...mat(F?'SD: bench, up to 45 min':'SD: bench, up to 20 min',F?45:20)],['Mon 12','MD+1','Recovery, travel',...T.rec],['Tue 13','MD-4','Full MD-4 + lift','85%',350,55],['Wed 14','MD-3','Full MD-3 (speed) + lift','≥ 95%',770,225,'C2'],['Thu 15','MD-2','MD-2',...T.md2],['Fri 16','MD-1','MD-1',...T.md1],
     ['Sat 17','MD',...mat(F?'VAN: start, up to 90 min':'VAN: bench, up to 45 min',F?90:45)],['Sun 18','MD+1','Recovery',...T.rec],['Mon 19','MD-2','MD-2 + NordBord check',...T.md2,'C3'],['Tue 20','MD-1','MD-1',...T.md1],
@@ -566,7 +566,7 @@ function projFlags(minsAll,metric,reduce){
     res[p.p]=cells}
   return res}
 function summarise(F,minsAll){let r=0,a=0;const pl=new Set();for(const [p,c] of Object.entries(F))c.forEach(x=>{if(x.pts>=4){r++;pl.add(p)}else if(x.pts>=2)a++});
-  const st=D.players.filter(p=>p.role==='Starter'&&p.pos!=='GK');const b1=st.reduce((s,p)=>s+minsAll[p.p].slice(0,3).reduce((a,b)=>a+b,0),0)/st.length;return{r,a,pl:pl.size,b1:Math.round(b1)}}
+  const st=D.players.filter(p=>/^Starter/.test(p.role)&&!/injured/i.test(p.role)&&p.pos!=='GK');const b1=st.reduce((s,p)=>s+minsAll[p.p].slice(0,3).reduce((a,b)=>a+b,0),0)/st.length;return{r,a,pl:pl.size,b1:Math.round(b1)}}
 const ROLE=p=>/^Starter/.test(p.role)?'<b style="color:var(--ink)">Starter</b>':/^Academy/.test(p.role)?'Academy':esc(p.role);
 function projTab(){
   const red=k=>false;const keys=['managed','custom'];const S={};

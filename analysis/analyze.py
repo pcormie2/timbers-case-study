@@ -127,7 +127,7 @@ for p in players:
     v = vald.get(p, {})
     ac = acwr.loc[p]
     f = {
-        'load': max(lvl(ac.hsr, 1.3, 1.5), lvl(ac.spr, 1.3, 1.5), lvl(zsq.loc[p].spr, 1.5, 2.0), lvl(zsq.loc[p].hsr, 1.5, 2.0)),
+        'load': max(lvl(ac.hsr, 1.3, 1.5), lvl(ac.spr, 1.3, 1.5)),
         'well': lvl(zw, 1.0, 1.5, -1),
         'auto': max(lvl(zh, 1.0, 1.5, -1), lvl(zr, 1.0, 1.5)),
         'nm': lvl(v.get('cmj_pct'), 5, 8, -1),
